@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ff9800">
 <title>🍊 MBTI 제주 맞춤 추천 지도 · 너한테 딱 맞는 제주, 내가 골라 줄게</title>
 <style>
-  :root { --or: #ff9800; --or2: #e65100; --cream: #fff7e6; --brown: #4e2a12; --muted: #7a675a; --line: #ffd699; --tc: #ff9800; --tink: #fff; }
+  :root { --or: #ff9800; --or2: #c2410c; --cream: #fff7e6; --brown: #4e2a12; --muted: #7a675a; --line: #ffd699; --tc: #ff9800; --tink: #fff; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; }
@@ -14,7 +14,8 @@
   .app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: var(--cream); box-shadow: 0 0 40px rgba(0,0,0,.2); }
   .view { flex: 1; overflow-y: auto; padding: 14px 16px 20px; }
   .tabs { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid #f0dcc0; padding-bottom: env(safe-area-inset-bottom); }
-  .tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 62px; text-decoration: none; color: #9a8a7e; font-size: 12px; font-weight: 700; }
+  .tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 62px; text-decoration: none; color: #6f5f53; font-size: 13px; font-weight: 800; }
+  .tabs a.wait { opacity: .45; }   /* MBTI를 넣기 전에는 흐리게 */
   .tabs a .i { font-size: 22px; line-height: 1; filter: grayscale(.7); opacity: .75; }
   .tabs a[aria-current=page] { color: var(--or2); } .tabs a[aria-current=page] .i { filter: none; opacity: 1; }
   .tabs a[aria-current=page]::before { content: ""; position: absolute; top: 0; left: 50%; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--or); transform: translateX(-50%); }
@@ -22,35 +23,35 @@
   .gc { display: flex; align-items: flex-end; gap: 8px; margin: 12px 0; }
   .gc .face { font-size: 44px; line-height: 1; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
   .bubble { background: #fff; border: 2px solid #ffb74d; border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--brown); }
-  .bubble small { display: block; font-size: 11px; color: var(--or2); }
+  .bubble small { display: block; font-size: 13px; color: var(--or2); }
   .panel { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.08); margin-bottom: 12px; }
   .lbl { font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--brown); }
   .lbl a { font-weight: 600; color: var(--or2); }
   input#mbti { width: 100%; min-height: 54px; font-size: 24px; text-transform: uppercase; letter-spacing: 6px; text-align: center; border: 2px solid var(--line); border-radius: 14px; font-family: inherit; }
   .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
   .chips button { min-height: 44px; border: 1px solid var(--line); background: #fffaf0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-  .chips button[aria-pressed=true] { background: var(--or); color: #fff; border-color: var(--or); }
+  .chips button[aria-pressed=true] { background: var(--or); color: #3a1d00; border-color: var(--or); }
   .row { display: flex; gap: 8px; } .row > * { flex: 1; }
   select { min-height: 48px; font: inherit; border: 2px solid var(--line); border-radius: 12px; padding: 0 10px; background: #fff; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; font: inherit; font-weight: 800; font-size: 17px; cursor: pointer; text-decoration: none; padding: 0 14px; text-align: center; }
-  .btn.main { background: var(--or); color: #fff; } .btn.sec { background: #f1ebe4; color: #333; font-size: 15px; }
+  .btn.main { background: var(--or); color: #3a1d00; }   /* 주황 바탕엔 진한 갈색 글씨: 햇빛에서도 읽혀요 */ .btn.sec { background: #f1ebe4; color: #333; font-size: 15px; }
   .btn.kakao { background: #fee500; color: #191919; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
   .err { color: #c62828; font-size: 14px; min-height: 20px; margin-top: 6px; }
   .sum { background: #fff; border-radius: 16px; border-top: 8px solid var(--tc); padding: 14px; text-align: center; box-shadow: 0 3px 12px rgba(0,0,0,.08); }
-  .sum b { font-size: 18px; } .tchip { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--tc); color: var(--tink); }
+  .sum b { font-size: 18px; } .tchip { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; background: var(--tc); color: var(--tink); }
   .cats { display: flex; gap: 6px; overflow-x: auto; margin: 12px -16px 6px; padding: 0 16px 4px; scrollbar-width: none; }
   .cats button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: #fff; font: inherit; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: pointer; }
-  .cats button[aria-pressed=true] { background: var(--or); color: #fff; font-weight: 800; }
+  .cats button[aria-pressed=true] { background: var(--or); color: #3a1d00; font-weight: 800; }
   .card { display: flex; gap: 10px; background: #fff; border-radius: 14px; padding: 12px; margin-top: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); text-decoration: none; color: inherit; }
   .num { flex: none; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-  .nm { font-weight: 800; font-size: 16px; } .meta { font-size: 12px; color: #777; } .why { font-size: 14px; margin-top: 2px; }
+  .nm { font-weight: 800; font-size: 16px; } .meta { font-size: 13px; color: #5f5f5f; } .why { font-size: 14px; margin-top: 2px; }
   .go { flex: none; align-self: center; color: #c9a77a; font-size: 22px; }
   .links { display: grid; gap: 8px; margin-top: 12px; }
   .links a { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; text-decoration: none; font-weight: 700; background: #e8f5e9; color: #1b5e20; }
   .links a.b { background: #e3f2fd; color: #0d47a1; }
   .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--or2); font-weight: 800; text-decoration: none; }
-  .note { font-size: 12px; color: #888; line-height: 1.55; margin-top: 12px; }
-  .q { font-size: 20px; font-weight: 800; text-align: center; margin: 14px 0; } .prog { text-align: center; font-size: 13px; color: var(--or2); font-weight: 800; }
+  .note { font-size: 13px; color: #666; line-height: 1.55; margin-top: 12px; }
+  .q { font-size: 20px; font-weight: 800; text-align: center; margin: 14px 0; } .prog { text-align: center; font-size: 14px; color: var(--or2); font-weight: 800; }
   .opt { display: block; width: 100%; min-height: 58px; margin-top: 10px; border: 2px solid var(--line); background: #fff; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
   .res { font-size: 46px; font-weight: 900; text-align: center; letter-spacing: 4px; color: var(--or2); }
   .preview { white-space: pre-line; background: #fff; border-radius: 16px; padding: 14px; border: 2px dashed var(--line); font-size: 15px; }
@@ -201,7 +202,8 @@ function resultView() {
 }
 
 function placeView(i) {
-  const p = ALL[i]; if (!p || !ready()) return needFirst();
+  if (!ready()) return needFirst();
+  const p = ALL[i]; if (!p) return bubble("어? 그 장소는 못 찾았어. 추천 목록에서 다시 골라 줘!") + `<a class="btn main" href="#result">📋 추천 목록으로</a>`;
   const sc = score(p), d = dist(me.lat, me.lng, p.lat, p.lng);
   return `<a class="back" href="#result">‹ 추천으로 돌아가기</a>
   <div class="panel" style="margin-top:6px"><div class="meta">${CAT[p.c].name} · ${p.a}</div><div class="nm" style="font-size:22px">${p.n}</div>
@@ -244,8 +246,8 @@ function route() {
   const [name, arg] = (location.hash.slice(1) || "home").split("/");
   const tab = { home: "home", result: "result", place: "result", quiz: "quiz", share: "share" }[name] || "home";
   $("view").innerHTML = name === "result" ? resultView() : name === "place" ? placeView(+arg) : name === "quiz" ? quizView() : name === "share" ? shareView() : homeView();
-  $("tabs").innerHTML = [["home", "🍊", "홈"], ["result", "📍", "추천"], ["quiz", "❓", "유형 체크"], ["share", "💬", "보내기"]]
-    .map(([k, i, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}><span class="i" aria-hidden="true">${i}</span>${l}</a>`).join("");
+  $("tabs").innerHTML = [["home", "🍊", "홈"], ["result", "📋", "추천"], ["quiz", "❓", "유형 체크"], ["share", "💬", "보내기"]]
+    .map(([k, i, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""} class="${!ready() && (k === "result" || k === "share") ? "wait" : ""}"><span class="i" aria-hidden="true">${i}</span>${l}</a>`).join("");
   $("view").scrollTop = 0;
 }
 addEventListener("hashchange", () => { if (location.hash === "#quiz" && quiz.length >= QT.length) quiz = []; route(); });
