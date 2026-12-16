@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBTI 제주 맞춤 추천 지도 · 콘셉트 보드</title>
+<style>
+  :root { --or: #ff9800; --cream: #fff7e6; --brown: #4e2a12; --nf: #2e9e6b; --muted: #7a675a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Malgun Gothic", sans-serif; color: #222; background: var(--cream); }
+  .board { max-width: 1240px; margin: 0 auto; padding: 16px 22px; display: grid; grid-template-columns: 300px 1fr 1fr; gap: 18px; align-items: start; }
+  header { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header .eyebrow { font-size: 13px; font-weight: 700; color: #e65100; letter-spacing: .05em; }
+  header h1 { margin: 2px 0 0; font-size: 30px; color: var(--brown); }
+  header p { margin: 4px 0 0; color: var(--muted); max-width: 640px; }
+  .kw { display: flex; gap: 8px; }
+  .kw span { background: var(--or); color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 99px; }
+  .panel { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.07); }
+  .panel h2 { margin: 0 0 12px; font-size: 14px; color: var(--muted); letter-spacing: .04em; }
+  .phone { grid-row: span 2; width: 300px; height: 600px; border-radius: 40px; background: #111; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .screen { position: relative; height: 100%; border-radius: 30px; overflow: hidden; background: var(--cream); padding: 30px 12px 0; }
+  .ttl { text-align: center; font-weight: 800; font-size: 15px; } .slog { text-align: center; color: #e65100; font-weight: 800; font-size: 13px; }
+  .gc { display: flex; align-items: flex-end; gap: 8px; margin: 10px 0; }
+  .gc .face { font-size: 40px; line-height: 1; }
+  .bubble { background: #fff; border: 2px solid #ffb74d; border-radius: 18px 18px 18px 4px; padding: 8px 12px; font-size: 14px; font-weight: 700; color: var(--brown); line-height: 1.4; }
+  .bubble small { display: block; font-size: 10px; color: #e65100; }
+  .sum { background: #fff; border-radius: 14px; border-top: 7px solid var(--nf); padding: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .sum b { font-size: 15px; } .chip { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: var(--nf); color: #fff; font-size: 11px; font-weight: 700; }
+  .card { background: #fff; border-radius: 14px; padding: 10px; margin-top: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: flex; gap: 8px; }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .nm { font-weight: 700; } .meta { font-size: 11px; color: #777; } .why { font-size: 12px; }
+  .links { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .links span { font-size: 11px; padding: 4px 8px; border-radius: 8px; background: #e8f5e9; color: #1b5e20; font-weight: 600; }
+  .links span.b { background: #e3f2fd; color: #0d47a1; }
+  .sharebar { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 12px 16px; background: linear-gradient(transparent, var(--cream) 40%); }
+  .btn { border: 0; border-radius: 14px; min-height: 48px; font: inherit; font-weight: 800; cursor: pointer; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; }
+  .btn.main { background: var(--or); color: #fff; font-size: 16px; }
+  .btn.kakao { background: #fee500; color: #191919; width: 100%; font-size: 15px; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+  .btn.sec { background: #eee; color: #333; }
+  .btn.type { min-height: 44px; border: 1px solid #ffd699; background: #fffaf0; font-weight: 600; }
+  .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .sw div { border-radius: 14px; height: 92px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 12px; font-weight: 700; }
+  .sw small { font-weight: 400; opacity: .85; }
+  .grp { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; }
+  .grp span { padding: 3px 10px; border-radius: 99px; color: #fff; font-weight: 700; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cap { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .say { display: grid; gap: 8px; }
+  .say .gc { margin: 0; } .say .gc .face { font-size: 26px; } .say .bubble { font-size: 14px; font-weight: 600; }
+  .no { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; }
+  .no li { background: var(--cream); border-radius: 10px; padding: 7px 10px; } .no s { color: #c62828; }
+  @media (max-width: 1000px) { .board { grid-template-columns: 1fr; } .phone { margin: 0 auto; grid-row: auto; } .sw { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <div>
+      <div class="eyebrow">📱 모바일 앱 · 콘셉트 보드 · docs/콘셉트.md 기준</div>
+      <h1>🍊 나를 아는 친구의 추천</h1>
+      <p><b>너한테 딱 맞는 제주, 내가 골라 줄게.</b> MBTI와 위치만 알려 주면 귤친이 취향 맞는 곳을 가까운 순으로 골라 주고, 친구에게 바로 보낼 수 있는 앱</p>
+    </div>
+    <div class="kw"><span>친근함</span><span>가벼움</span><span>상큼함</span></div>
+  </header>
+
+  <div class="phone" aria-label="결과 화면 예시">
+    <div class="screen">
+      <div class="ttl">🍊 MBTI 제주 맞춤 추천 지도</div>
+      <div class="slog">너한테 딱 맞는 제주, 내가 골라 줄게</div>
+      <div class="gc"><span class="face">🍊</span><div class="bubble"><small>귤친</small>ENFP한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘</div></div>
+      <div class="sum"><b>ENFP한테 딱인 제주, 골라 왔어!</b><div style="font-size:11px;color:#666">📍 제주시 (공항 근처) 기준</div><span class="chip">NF · 마음이 통하는 곳 좋아하는 타입</span></div>
+      <div class="card"><div class="num" style="background:#8e24aa">1</div><div><div class="nm">앙뚜아네트</div><div class="meta">☕ 카페 · 📍 3.5km · 취향 일치 3/4</div><div class="why">넓고 통창 너머로 바다가 보여. 공항 오가는 길에 들르기 좋아</div><div class="links"><span>⭐ 별점·리뷰</span><span class="b">📷 사진</span></div></div></div>
+      <div class="sharebar"><button class="btn kakao">💬 친구한테 보내기</button></div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>🎨 어울리는 색</h2>
+    <div class="sw">
+      <div style="background:#ff9800;color:#fff">귤 주황<small>#ff9800 · 버튼·강조</small></div>
+      <div style="background:#fff7e6;color:#4e2a12;border:1px solid #ffd699">크림<small>#fff7e6 · 바탕</small></div>
+      <div style="background:#4e2a12;color:#fff">귤껍질 갈색<small>#4e2a12 · 제목·말풍선 글씨</small></div>
+      <div style="background:#2e9e6b;color:#fff">유형 포인트<small>#2e9e6b · 예: NF</small></div>
+    </div>
+    <div class="grp">결과 화면에만 쓰는 유형 묶음 색:
+      <span style="background:#2e9e6b">NF</span><span style="background:#6d4fc2">NT</span><span style="background:#2f6fbf">SJ</span><span style="background:#f2b705;color:#3a2a00">SP</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>🔘 버튼 예시</h2>
+    <div class="btns">
+      <button class="btn main">골라 줘! ✨</button>
+      <button class="btn sec">📍 현재 위치</button>
+      <button class="btn type">ENFP</button><button class="btn type">ISTJ</button>
+      <button class="btn kakao" style="width:auto">💬 친구한테 보내기</button>
+    </div>
+    <div class="cap">모든 버튼 높이 44px 이상 · 공유 버튼은 화면 아래에 고정</div>
+  </section>
+
+  <section class="panel">
+    <h2>🃏 카드 예시</h2>
+    <div class="card" style="margin-top:0"><div class="num" style="background:#e53935">2</div><div><div class="nm">고국수</div><div class="meta">🍴 맛집 · 제주시 용담이동 · 📍 1.2km · 취향 일치 2/4</div><div class="why">공항에서 7분쯤이라 도착하는 날이나 떠나는 날 고기국수 한 그릇 하기 딱이야</div><div class="meta" style="margin-top:2px">✔ 근거: 2026.7 기사</div><div class="links"><span>⭐ 네이버 별점·리뷰</span><span class="b">📷 네이버 사진</span><span class="b">📝 블로그 후기</span></div></div></div>
+    <div class="cap">별점 숫자는 화면에 넣지 않고 링크로 직접 확인해요. 거리 숫자는 예시예요.</div>
+  </section>
+
+  <section class="panel">
+    <h2>💬 안내 문구 예시 · 🍊 귤친 (편한 반말)</h2>
+    <div class="say">
+      <div class="gc"><span class="face">🍊</span><div class="bubble">너 MBTI 뭐야? 지금 어디쯤이야?</div></div>
+      <div class="gc"><span class="face">🍊</span><div class="bubble">몰라도 괜찮아, 질문 몇 개만 답해 봐</div></div>
+      <div class="gc"><span class="face">🍊</span><div class="bubble">솔직히 말하면, MBTI 성향은 내가 정한 기준이야. 재미로 봐 줘!</div></div>
+    </div>
+    <h2 style="margin-top:14px">🚫 이렇게는 말하지 않아</h2>
+    <ul class="no">
+      <li><s>"여기 별점 4.8이야"</s> → "별점이랑 후기는 직접 확인해 봐"</li>
+      <li><s>"ENFP는 무조건 여기야"</s> → "너라면 좋아할 것 같아"</li>
+      <li><s>유형 놀리기, 추천 수십 곳 쏟아내기</s></li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>
