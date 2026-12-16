@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🍊 MBTI 제주 맞춤 추천 지도 · 발표</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+  :root { --or: #ff9800; --or2: #e65100; --deep: #4e2a12; --paper: #fffaf2; --ink: #2a1d14; --ink2: #6a5a4e; --line: #f0dcc0; --red: #c62828; --red-bg: #fdecea; --gray: #8a8a8a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #2a1d14; overflow: hidden; }
+  body { font-family: "Noto Sans KR", "맑은 고딕", "Malgun Gothic", sans-serif; color: var(--ink); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; padding: 72px 88px 90px; background: var(--paper); display: none; flex-direction: column; overflow: hidden; }
+  .slide.on { display: flex; animation: in .35s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  .slide.hot { background: linear-gradient(150deg, #ff9800 0%, #f4511e 100%); color: #fff; }
+  .eyebrow { font-size: 20px; font-weight: 700; color: var(--or2); margin: 0 0 10px; letter-spacing: .05em; }
+  .hot .eyebrow { color: #ffe0b2; }
+  h1 { font-size: 88px; line-height: 1.12; margin: 0; font-weight: 900; }
+  h2 { font-size: 50px; margin: 0 0 30px; font-weight: 900; color: var(--deep); }
+  h3 { font-size: 28px; margin: 0 0 8px; color: var(--deep); }
+  p, li, td, th { font-size: 24px; line-height: 1.5; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 30px; color: var(--ink2); line-height: 1.5; }
+  .hot .lead { color: #fff3e0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px; }
+  .card p { font-size: 22px; margin: 0; color: var(--ink2); }
+  .card.t1 { border: 4px solid var(--or2); }
+  .card.t2 { border: 4px dashed var(--gray); background: transparent; }
+  .card.t3 { background: #f5f1ec; }
+  .card.red { border: 3px solid var(--red); background: var(--red-bg); }
+  .card.red h3 { color: var(--red); }
+  .num { font-size: 120px; font-weight: 900; line-height: 1; color: var(--or2); }
+  .num small { font-size: 52px; }
+  .warn { background: #fff0e0; border: 2px solid #ffcc80; border-radius: 14px; padding: 16px 22px; font-size: 22px; color: #7a3d00; }
+  .tag { display: inline-block; font-size: 17px; font-weight: 700; padding: 2px 10px; border-radius: 8px; background: #ffe0b2; color: #8a3b00; vertical-align: middle; }
+  .bars { display: flex; flex-direction: column; gap: 16px; }
+  .bar { display: grid; grid-template-columns: 300px 1fr 90px; gap: 16px; align-items: center; font-size: 24px; }
+  .bar .t { height: 30px; background: #f3e7d5; border-radius: 6px; overflow: hidden; }
+  .bar .f { height: 100%; background: var(--or); }
+  .bar b { text-align: right; }
+  .formula { font-size: 44px; font-weight: 900; color: var(--deep); background: #fff; border: 3px solid var(--or); border-radius: 18px; padding: 24px; text-align: center; margin-bottom: 26px; }
+  .flow { display: flex; align-items: center; gap: 12px; }
+  .flow .box { flex: 1; border: 3px solid var(--or); background: #fff; border-radius: 16px; padding: 16px; text-align: center; font-size: 22px; font-weight: 700; color: var(--deep); }
+  .flow .box small { display: block; font-weight: 400; font-size: 17px; color: var(--ink2); }
+  .flow .box.d { background: #fff3e0; border-radius: 6px; }
+  .flow .ar { font-size: 30px; color: var(--ink2); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 19px; color: var(--ink2); background: #fff3e0; }
+  td.k { font-weight: 700; color: var(--deep); white-space: nowrap; }
+  .src { position: absolute; left: 88px; right: 200px; bottom: 34px; font-size: 17px; color: var(--ink2); }
+  .pg { position: absolute; right: 88px; bottom: 34px; font-size: 17px; font-weight: 700; color: var(--ink2); }
+  .hot .pg, .hot .src { color: #ffe0b2; }
+  #ui { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; align-items: center; z-index: 10; font: 600 14px sans-serif; color: #ffe0b2; }
+  #ui button { font: inherit; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  #bar { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--or); z-index: 10; transition: width .3s; }
+  @media print { @page { size: 1600px 900px; margin: 0; } html, body { overflow: visible; height: auto; } #stage { position: static; transform: none !important; } .slide { position: relative; display: flex !important; width: 1600px; height: 900px; page-break-after: always; animation: none; } #ui, #bar { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide hot">
+  <div style="margin-top:auto">
+    <p class="eyebrow">제주 부트캠프 3기</p>
+    <h1>🍊 MBTI 제주<br>맞춤 추천 지도</h1>
+    <p class="lead" style="margin-top:24px">MBTI와 지금 있는 지역만 넣으면, 취향에 맞는 곳을 가까운 순으로</p>
+  </div>
+  <p style="margin-top:50px;font-size:22px;color:#ffe0b2">기획 · 설문(가상) · 페르소나 · 기능 · 메뉴 구조 · 이용 흐름 · 화면 목록</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">문제</p>
+  <h2>정보는 넘치는데, 고르기는 어려워요</h2>
+  <div class="grid3">
+    <div class="card"><h3>😵 정보 과잉</h3><p>블로그와 지도 앱마다 추천이 제각각이라 비교에 시간이 많이 들어요.</p></div>
+    <div class="card"><h3>🤔 취향 불일치</h3><p>인기 있는 곳이 나와 맞는지는 직접 따져 봐야 해요.</p></div>
+    <div class="card"><h3>📏 거리 확인</h3><p>좋아 보여도 지금 있는 곳에서 먼지는 지도를 또 열어 봐야 알아요.</p></div>
+  </div>
+  <div class="card t1" style="margin-top:auto"><p style="font-size:28px;color:var(--deep)"><b>목표:</b> MBTI를 한 번 입력하면 선택 고민을 줄이고, 취향에 맞는 곳을 가까운 순으로 보여 줘요.</p></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">추천 방법</p>
+  <h2>점수식 하나로 정해요</h2>
+  <div class="formula">순위 점수 = 취향 일치 수 × 25 − 거리(km)</div>
+  <div class="grid3">
+    <div class="card"><h3>① 취향 일치</h3><p>내 MBTI 네 글자 중 장소의 성향 글자와 겹치는 개수 (0~4)</p></div>
+    <div class="card"><h3>② 카테고리별 5곳</h3><p>맛집 · 카페 · 여행지 · 숙소 · 레저마다 점수가 높은 5곳, 모두 25곳</p></div>
+    <div class="card"><h3>③ 가까운 순</h3><p>고른 5곳을 가까운 곳부터. 카드마다 네이버 별점 · 사진 · 후기 링크</p></div>
+  </div>
+  <p class="src">취향 한 칸 = 거리 25km와 같은 무게 · 장소별 성향 글자는 우리가 정한 기준이고 과학적으로 검증된 것이 아니에요</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">설문 <span class="tag">가상 응답 50개</span></p>
+  <h2>숫자 세 개로 본 사람들</h2>
+  <div class="grid3" style="text-align:center;margin-top:10px">
+    <div><div class="num">44<small>%</small></div><h3>'정보가 너무 많아요'</h3><p style="color:var(--ink2)">고르기 힘든 이유 1위</p></div>
+    <div><div class="num">78<small>%</small></div><h3>'가까운 순 추천'</h3><p style="color:var(--ink2)">가장 원하는 기능</p></div>
+    <div><div class="num">72<small>%</small></div><h3>쓰고 싶어요 (4~5점)</h3><p style="color:var(--ink2)">평균 3.88점</p></div>
+  </div>
+  <div class="warn" style="margin-top:auto"><b>가상 응답이에요.</b> 정해진 규칙으로 만든 가짜 응답 50개(여행객 36 · 도민 14)라 방향을 잡는 데만 썼어요. 실제 설문으로 다시 확인해야 해요.</div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">설문 <span class="tag">가상</span></p>
+  <h2>가장 원하는 기능</h2>
+  <div class="bars">
+    <div class="bar"><span>가까운 순 추천</span><div class="t"><div class="f" style="width:78%"></div></div><b>78%</b></div>
+    <div class="bar"><span>별점·후기 바로 보기</span><div class="t"><div class="f" style="width:62%"></div></div><b>62%</b></div>
+    <div class="bar"><span>장소 사진</span><div class="t"><div class="f" style="width:62%"></div></div><b>62%</b></div>
+    <div class="bar"><span>MBTI 맞춤 추천</span><div class="t"><div class="f" style="width:60%"></div></div><b>60%</b></div>
+    <div class="bar"><span>일정 짜기</span><div class="t"><div class="f" style="width:38%"></div></div><b>38%</b></div>
+    <div class="bar"><span>비 오는 날 추천</span><div class="t"><div class="f" style="width:32%"></div></div><b>32%</b></div>
+  </div>
+  <p class="lead" style="margin-top:auto">MBTI 추천은 <b style="color:var(--deep)">'재미로 · 참고로'</b> 봐요 ('안 믿어요' 18%). 그래서 MBTI는 출발점, 최종 판단은 거리와 후기로 해요.</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">페르소나 · ✏️ 이름과 상황은 지어냈어요</p>
+  <h2>누구를 위한 서비스인가</h2>
+  <div class="grid3">
+    <div class="card t1"><h3>🧳 지수 · 27 · ENFP</h3><p><b>핵심.</b> 친구와 2박 3일. 블로그를 열 개씩 열다 지쳐요.<br><br>바람: 빨리, 재미있게, 가까운 곳<br><br>근거(가상): 여행객 E 15명 중 '가까운 순' 87%</p></div>
+    <div class="card"><h3>🚗 민호 · 35 · ISTJ</h3><p>아이와 렌터카 가족 여행. 동선이 꼬이는 게 제일 싫어요.<br><br>바람: 후기 확인, 동선 짧은 곳<br><br>근거(가상): 여행객 I 21명 중 '가까운 순' 67%</p></div>
+    <div class="card"><h3>🏠 현정 · 42 · INFJ</h3><p>제주 도민. 육지 손님이 오면 추천할 곳을 찾아요.<br><br>바람: 믿을 만한 곳, 근거 표시<br><br>근거(가상): 도민 14명 중 '정보 과잉' 36%</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">기능</p>
+  <h2>세 단계로 나눴어요</h2>
+  <div class="grid3" style="align-items:start">
+    <div class="card t1"><h3 style="color:var(--or2)">🔴 꼭 필요</h3><p>MBTI + 지역 → 5곳씩 추천 ✓<br>가까운 순 + 거리 ✓<br>네이버 별점 · 사진 · 후기 링크 ✓<br>MBTI 모를 때 유형 테스트</p></div>
+    <div class="card t2"><h3 style="color:#666">🟡 있으면 좋음</h3><p>장소 사진 (TourAPI)<br>비 오는 날 추천<br>실제 지도 + GPS 통합</p></div>
+    <div class="card t3"><h3 style="color:#777">⚪ 나중에</h3><p>일정 자동으로 짜기<br>별점 · 리뷰 수 연동</p></div>
+  </div>
+  <p class="lead" style="margin-top:auto">✓ = 지금 앱에 있음. 사진은 많이 원하지만(62%) 인증키가 아직 없어서 '있으면 좋음'에 두었어요.</p>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">메뉴 구조</p>
+  <h2>메뉴 없이 한 화면, 위에서 아래로</h2>
+  <div class="flow">
+    <div class="box">① MBTI 입력<small>모르면 유형 테스트</small></div><span class="ar">→</span>
+    <div class="box">② 지역 · 📍<small>현재 위치</small></div><span class="ar">→</span>
+    <div class="box">요약 + 지도<small>번호 핀 25개</small></div><span class="ar">→</span>
+    <div class="box">카테고리 탭<small>5개</small></div><span class="ar">→</span>
+    <div class="box">추천 카드<small>5장</small></div><span class="ar">→</span>
+    <div class="box">네이버 링크<small>앱 밖</small></div>
+  </div>
+  <div class="grid2" style="margin-top:auto">
+    <div class="card"><h3>입력은 두 가지뿐</h3><p>MBTI 네 글자와 지역만 고르면 끝나요.</p></div>
+    <div class="card"><h3>카드에서 바로 확인</h3><p>이름 · 거리 · 취향 일치 수 · 추천 이유 · 출처 · 링크 3개</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">이용 흐름 · 지수의 둘째 날 점심 ✏️</p>
+  <h2>헤맬 만한 곳</h2>
+  <div class="flow" style="margin-bottom:28px">
+    <div class="box">앱 열기</div><span class="ar">→</span><div class="box">ENFP 입력</div><span class="ar">→</span>
+    <div class="box d">◆ 지역?</div><span class="ar">→</span><div class="box d">◆ 어느 탭 · 카드?</div><span class="ar">→</span>
+    <div class="box">후기 확인</div><span class="ar">→</span><div class="box" style="border-color:#2e7d32;background:#e8f5e9">✅ 결정</div>
+  </div>
+  <div class="grid4">
+    <div class="card red"><h3>MBTI 모르는 동행</h3><p>입력에서 멈춰요 → 유형 테스트로</p></div>
+    <div class="card red"><h3>위치 허용 거부</h3><p>거리가 안 나와요 → 지역 고르기 옆에 (있음)</p></div>
+    <div class="card red"><h3>"왜 이곳?"</h3><p>이유를 몰라요 → 추천 이유 한 줄 (있음)</p></div>
+    <div class="card red"><h3>네이버 갔다 오기</h3><p>고른 카드를 잊어요 → 본 카드 표시 (제안)</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">처음 만들 화면</p>
+  <h2>화면 4개</h2>
+  <table>
+    <tr><th>화면</th><th>목적</th><th>꼭 들어갈 요소</th><th>다음</th></tr>
+    <tr><td class="k">1 입력</td><td>두 가지만 넣고 추천받기</td><td>MBTI 칸 · 16유형 버튼 · 📍 · 지역 · 추천 보기</td><td>2 · 모르면 4</td></tr>
+    <tr><td class="k">2 결과</td><td>가까운 순으로 보기</td><td>요약 · 지도 핀 · 탭 · 카드 5장 · 한계 안내</td><td>3</td></tr>
+    <tr><td class="k">3 카드</td><td>왜 여기, 얼마나 먼지</td><td>거리 · 일치 수 · 이유 · 출처 · 링크 3개</td><td>네이버</td></tr>
+    <tr><td class="k">4 유형 테스트</td><td>MBTI 몰라도 시작</td><td>짧은 질문 · 결과 유형 · 이 유형으로 추천</td><td>1</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">한계와 다음 단계</p>
+  <h2>솔직하게, 그리고 다음</h2>
+  <div class="grid2">
+    <div class="card"><h3>한계</h3><p>· 설문 50개는 가상 응답<br>· 장소 약 45곳, 좌표는 대략<br>· 별점 4.5↑ · 리뷰 300↑ 조건은 미검증<br>· MBTI 성향 글자는 우리 기준</p></div>
+    <div class="card t1"><h3>다음 단계</h3><p>1. TourAPI로 장소 1,000곳과 사진<br>2. 네이버 링크를 장소 상세로<br>3. 지도 + GPS 한 화면으로<br>4. 실제 설문으로 다시 확인</p></div>
+  </div>
+  <p class="lead" style="margin-top:auto">원칙: <b style="color:var(--deep)">확인하지 못한 숫자는 만들지 않고, 사용자가 직접 확인하게 해요.</b></p>
+</section>
+
+<section class="slide hot">
+  <div style="margin:auto 0">
+    <h1 style="font-size:76px">입력은 간단하게,<br>선택은 취향과 거리에 맞게.</h1>
+    <p class="lead" style="margin-top:28px">감사합니다 🍊</p>
+  </div>
+</section>
+
+</div>
+<div id="bar"></div>
+<div id="ui"><button id="prev" aria-label="이전">◀</button><span id="cnt"></span><button id="next" aria-label="다음">▶</button><button id="fs" aria-label="전체 화면">⛶</button></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')], stage = document.getElementById('stage'); let cur = 0;
+  slides.forEach((s, i) => { if (i > 0) { const p = document.createElement('div'); p.className = 'pg'; p.textContent = (i + 1) + ' / ' + slides.length; s.appendChild(p); } });
+  function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(-50%, -50%) scale(${k})`; }
+  function show(i) { cur = Math.max(0, Math.min(slides.length - 1, i)); slides.forEach((s, j) => s.classList.toggle('on', j === cur)); document.getElementById('cnt').textContent = (cur + 1) + ' / ' + slides.length; document.getElementById('bar').style.width = ((cur + 1) / slides.length * 100) + '%'; history.replaceState(null, '', '#' + (cur + 1)); }
+  addEventListener('resize', fit);
+  addEventListener('keydown', e => { if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); } else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); } else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1); else if (e.key === 'f' || e.key === 'F') fsT(); });
+  stage.addEventListener('click', e => { if (e.target.closest('a,button')) return; show(cur + (e.clientX > innerWidth / 3 ? 1 : -1)); });
+  document.getElementById('prev').onclick = () => show(cur - 1); document.getElementById('next').onclick = () => show(cur + 1);
+  function fsT() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  document.getElementById('fs').onclick = fsT;
+  fit(); show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

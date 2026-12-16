@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🍊 MBTI 제주 맞춤 추천 지도</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Malgun Gothic", sans-serif; background: #fff7e6; color: #222; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
+  h1 { font-size: 22px; margin: 6px 0 2px; text-align: center; }
+  .sub { text-align: center; color: #666; font-size: 13px; margin-bottom: 12px; }
+  .panel { background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.1); margin-bottom: 12px; }
+  .lbl { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; }
+  input#mbti { flex: 1; padding: 12px; font-size: 22px; text-transform: uppercase; letter-spacing: 6px; text-align: center; border: 2px solid #ffd699; border-radius: 12px; min-width: 0; }
+  select, button { font-family: inherit; }
+  select { flex: 1; padding: 11px; font-size: 15px; border: 2px solid #ffd699; border-radius: 12px; background: #fff; min-width: 0; }
+  .btn { padding: 0 14px; border: 0; border-radius: 12px; background: #ff9800; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap; }
+  .btn.sec { background: #eee; color: #333; }
+  .chips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
+  .chips button { padding: 6px 0; font-size: 11px; font-weight: 600; border: 1px solid #ffd699; background: #fffaf0; border-radius: 8px; cursor: pointer; }
+  .err { color: #d32f2f; font-size: 13px; min-height: 16px; margin-top: 4px; }
+  #map { height: 300px; border-radius: 14px; margin-bottom: 12px; display: none; z-index: 0; }
+  .nomap { display: none; background: #fff; border-radius: 12px; padding: 10px; font-size: 12px; color: #888; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+  .tabs button { flex: 0 0 auto; padding: 8px 12px; border: 0; border-radius: 20px; background: #fff; font-size: 14px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .tabs button.on { background: #ff9800; color: #fff; font-weight: 700; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin: 4px 2px 8px; font-size: 14px; }
+  .head b { font-size: 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: flex; gap: 10px; cursor: pointer; border: 2px solid transparent; }
+  .card.hl { border-color: #ff9800; }
+  .ph { flex: 0 0 84px; width: 84px; height: 84px; border-radius: 10px; object-fit: cover; background: #f1e6d3; }
+  .ph.none { display: flex; align-items: center; justify-content: center; font-size: 34px; }
+  .num { flex: 0 0 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .info { flex: 1; min-width: 0; }
+  .nm { font-weight: 700; font-size: 16px; }
+  .meta { font-size: 12px; color: #777; margin: 2px 0 4px; }
+  .why { font-size: 13px; line-height: 1.45; }
+  .src { font-size: 11px; color: #999; margin-top: 2px; }
+  .tags span { display: inline-block; font-size: 11px; background: #ffe9c2; border-radius: 10px; padding: 2px 8px; margin: 4px 4px 0 0; }
+  .links { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .links a { font-size: 12px; text-decoration: none; padding: 5px 9px; border-radius: 8px; background: #e8f5e9; color: #1b5e20; font-weight: 600; }
+  .links a.b { background: #e3f2fd; color: #0d47a1; }
+  .note { font-size: 12px; color: #888; line-height: 1.55; background: #fff; border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .pin { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+  #result { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍊 MBTI 제주 맞춤 추천 지도</h1>
+  <div class="sub">MBTI와 내 위치만 넣으면, 취향에 맞는 곳이 가까운 순으로 쭉 떠요</div>
+
+  <div class="panel">
+    <div class="lbl">① 당신의 MBTI를 입력해 주세요</div>
+    <div class="row"><input id="mbti" maxlength="4" placeholder="예: ENFP" autofocus></div>
+    <div class="chips" id="chips"></div>
+    <div class="lbl" style="margin-top:12px">② 지금 어디쯤이세요?</div>
+    <div class="row">
+      <button class="btn sec" id="gps">📍 현재 위치</button>
+      <select id="area"></select>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="go" style="flex:1;padding:13px;font-size:17px">추천 보기 ✨</button></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="result">
+    <div class="panel" id="summary" style="text-align:center"></div>
+    <div id="map"></div>
+    <div class="nomap" id="nomap">지도 라이브러리를 불러오지 못했어요(인터넷 연결 확인). 목록은 그대로 사용할 수 있어요.</div>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+    <div class="note" id="note"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="places.js" onerror="void 0"></script>
+<script>
+// ================= 데이터 =================
+// c: 분류 / a: 지역 / lat,lng: 대략 좌표(지도 핀) / t: 성향 글자(E/I,S/N,T/F,J/P) / w: 추천 이유 / s: 검색으로 확인한 근거 출처 / kw: 네이버 검색 키워드
+const CAT = {
+  food:    { name: "🍴 맛집", color: "#e53935" },
+  cafe:    { name: "☕ 카페", color: "#8e24aa" },
+  spot:    { name: "🏞️ 여행지", color: "#2e7d32" },
+  stay:    { name: "🏡 숙소", color: "#1565c0" },
+  leisure: { name: "🏄 레저", color: "#ef6c00" }
+};
+const P = [
+  // ---- 맛집 ----
+  { n: "토평골", c: "food", a: "서귀포 토평동", lat: 33.2700, lng: 126.5880, t: "TIJ", w: "도민도 예약해서 찾는 로컬 흑돼지 숯불구이·된장찌개 2메뉴 집중", s: "Vogue 코리아 2024", kw: "토평골 흑돼지" },
+  { n: "고국수", c: "food", a: "제주시 용담이동", lat: 33.5110, lng: 126.5000, t: "TPS", w: "공항에서 약 7분, 고기국수 전문점이라 도착/출발 날 부담 없는 한 끼", s: "2026.7 기사", kw: "고국수 용담" },
+  { n: "일도집", c: "food", a: "제주시", lat: 33.5070, lng: 126.5420, t: "TEJ", w: "제주 도민 추천, 뚝배기 돼지갈비·깻잎 닭볶음탕에 고봉밥 인심", s: "Esquire 코리아", kw: "일도집 제주" },
+  { n: "낭뜰에쉼팡", c: "food", a: "제주시", lat: 33.4950, lng: 126.5300, t: "TSP", w: "흑돼지 제육볶음과 고등어를 한 번에 먹는 정식", s: "검색 기사", kw: "낭뜰에쉼팡" },
+  { n: "동문시장", c: "food", a: "제주시 이도", lat: 33.5130, lng: 126.5280, t: "EPT", w: "여러 먹거리를 한자리에서 골라 먹는 시장·야시장 투어" , s: "", kw: "동문시장 야시장" },
+  { n: "우진해장국", c: "food", a: "제주시 삼도", lat: 33.5130, lng: 126.5190, t: "TIS", w: "고사리육개장으로 유명한 제주 대표 노포", s: "", kw: "우진해장국" },
+  { n: "흑돼지거리", c: "food", a: "제주시 건입동", lat: 33.5190, lng: 126.5330, t: "TES", w: "흑돼지 식당이 모인 거리, 일행과 왁자지껄 먹기 좋아요", s: "", kw: "제주 흑돼지거리" },
+  // ---- 카페 ----
+  { n: "레이지펌프", c: "cafe", a: "애월", lat: 33.4640, lng: 126.3270, t: "FEP", w: "애월 바다를 품은 오션뷰 카페로 자주 언급", s: "2026 오션뷰 카페 추천글", kw: "레이지펌프 애월" },
+  { n: "앙뚜아네트", c: "cafe", a: "제주시 도두 일대", lat: 33.5010, lng: 126.4650, t: "FES", w: "넓은 내부와 통창 바다 뷰, 공항 오가는 길에 들르기 좋아요", s: "2026 오션뷰 카페 추천글", kw: "앙뚜아네트 제주" },
+  { n: "서귀피안베이커리", c: "cafe", a: "성산 일대", lat: 33.4490, lng: 126.9190, t: "FSE", w: "성산일출봉과 바다를 함께 보는 대형 베이커리 카페", s: "2026 오션뷰 카페 추천글", kw: "서귀피안베이커리" },
+  { n: "웨이뷰", c: "cafe", a: "제주 서부", lat: 33.4100, lng: 126.2650, t: "FNE", w: "서부 오션뷰 카페로 함께 추천", s: "2026 오션뷰 카페 추천글", kw: "웨이뷰 제주 카페" },
+  { n: "하라케케", c: "cafe", a: "서귀포 남부", lat: 33.2500, lng: 126.3900, t: "FNP", w: "바다와 수영장이 어우러진 이색 카페", s: "2026 오션뷰 카페 추천글", kw: "하라케케 서귀포" },
+  { n: "모알보알", c: "cafe", a: "김녕", lat: 33.5570, lng: 126.7600, t: "FNI", w: "동남아 감성 카페 (노키즈존이라 조용히 쉬기 좋아요)", s: "2026 카페 추천글", kw: "모알보알 김녕" },
+  { n: "스타벅스 더제주송당파크R", c: "cafe", a: "송당", lat: 33.4730, lng: 126.7930, t: "FEJ", w: "제주에서만 즐길 수 있는 특별함으로 여러 목록에 오른 곳", s: "카페 추천글", kw: "스타벅스 더제주송당파크R" },
+  // ---- 여행지 ----
+  { n: "성산일출봉", c: "spot", a: "성산", lat: 33.4580, lng: 126.9425, t: "SEJ", w: "제주 대표 일출 명소, 짧은 등반으로 정상 뷰까지", s: "론리플래닛 2026 '성산포' 선정", kw: "성산일출봉" },
+  { n: "사려니숲길", c: "spot", a: "비자림로", lat: 33.4160, lng: 126.6400, t: "NIP", w: "삼나무 숲길, 안개 낀 날 분위기 최고인 사색 코스", s: "", kw: "사려니숲길" },
+  { n: "비자림", c: "spot", a: "구좌", lat: 33.4906, lng: 126.8083, t: "NIJ", w: "천년 비자나무 숲을 천천히 걷는 힐링 산책", s: "", kw: "비자림" },
+  { n: "새별오름", c: "spot", a: "애월", lat: 33.3639, lng: 126.3562, t: "SEP", w: "탁 트인 능선 뷰, 노을 명소로 인기", s: "", kw: "새별오름" },
+  { n: "용눈이오름", c: "spot", a: "구좌", lat: 33.4586, lng: 126.8120, t: "NIP", w: "완만한 능선이 예쁜 오름, 감성 사진 포인트", s: "", kw: "용눈이오름" },
+  { n: "협재해수욕장", c: "spot", a: "한림", lat: 33.3940, lng: 126.2396, t: "SEP", w: "에메랄드빛 바다와 비양도 뷰", s: "", kw: "협재해수욕장" },
+  { n: "섭지코지", c: "spot", a: "성산", lat: 33.4240, lng: 126.9300, t: "SEJ", w: "해안 산책로와 풍경이 한 번에, 코스 짜기 쉬운 곳", s: "", kw: "섭지코지" },
+  { n: "천지연폭포", c: "spot", a: "서귀포", lat: 33.2470, lng: 126.5547, t: "SJE", w: "시내에서 가까워 일정 짜기 편한 대표 폭포", s: "", kw: "천지연폭포" },
+  { n: "만장굴", c: "spot", a: "구좌", lat: 33.5283, lng: 126.7714, t: "SJI", w: "세계적인 용암동굴, 날씨와 상관없이 가기 좋아요", s: "", kw: "만장굴" },
+  { n: "절물휴양림", c: "spot", a: "제주시", lat: 33.4390, lng: 126.6280, t: "NIJ", w: "숲길 산책 코스, 조용하게 걷기 좋아요", s: "론리플래닛 2026 언급", kw: "절물휴양림" },
+  { n: "김녕해수욕장", c: "spot", a: "구좌", lat: 33.5580, lng: 126.7590, t: "SEP", w: "투명한 바다 색으로 유명한 해변", s: "론리플래닛 2026 언급", kw: "김녕해수욕장" },
+  { n: "산방산", c: "spot", a: "안덕", lat: 33.2400, lng: 126.3140, t: "SEJ", w: "독특한 암산 풍경과 주변 해안 코스가 가까워요", s: "론리플래닛 2026 언급", kw: "산방산" },
+  { n: "환상숲곶자왈공원", c: "spot", a: "한경", lat: 33.3070, lng: 126.2820, t: "NIJ", w: "원시림 느낌의 곶자왈 숲길 산책", s: "", kw: "환상숲곶자왈공원" },
+  { n: "본태박물관", c: "spot", a: "안덕", lat: 33.3100, lng: 126.3680, t: "NIJ", w: "건축과 예술을 조용히 즐기는 실내 코스", s: "", kw: "본태박물관" },
+  { n: "아르떼뮤지엄 제주", c: "spot", a: "애월", lat: 33.4290, lng: 126.3750, t: "NEP", w: "몰입형 미디어아트, 비 오는 날 일정으로 좋아요", s: "", kw: "아르떼뮤지엄 제주" },
+  // ---- 숙소 ----
+  { n: "롯데호텔 제주", c: "stay", a: "중문", lat: 33.2480, lng: 126.4100, t: "ESJ", w: "중문 관광단지 안, 리조트형으로 즐길 거리가 가까워요", s: "", kw: "롯데호텔 제주" },
+  { n: "제주신라호텔", c: "stay", a: "중문", lat: 33.2490, lng: 126.4090, t: "EJS", w: "중문 해변과 가까운 대표 호텔", s: "", kw: "제주신라호텔" },
+  { n: "애월 309뷰스테이", c: "stay", a: "애월", lat: 33.4600, lng: 126.3300, t: "EJN", w: "최대 14인 대가족용, 180도 파노라마 뷰", s: "에어비앤비 4.97점 · 후기 129개", kw: "애월 309뷰스테이" },
+  { n: "남원 독채 펜션 (위미항 인근)", c: "stay", a: "남원", lat: 33.2790, lng: 126.6670, t: "IJS", w: "300평 정원, 위미항 도보 1분의 프라이빗 독채", s: "에어비앤비 4.96점 · 후기 245개", kw: "위미항 독채 펜션" },
+  { n: "제주화 독채", c: "stay", a: "서귀포", lat: 33.2500, lng: 126.5600, t: "IFJ", w: "자쿠지·유리온실·바베큐까지 갖춘 독채", s: "에어비앤비 4.88점 · 후기 275개", kw: "서귀포 제주화 독채" },
+  { n: "중문 오션뷰 객실", c: "stay", a: "중문", lat: 33.2460, lng: 126.4150, t: "EPS", w: "무료 조식, 인피니티 수영장(5~10월)", s: "에어비앤비 4.97점 · 후기 104개", kw: "중문 오션뷰 숙소" },
+  { n: "오형제 풀빌라", c: "stay", a: "제주 서쪽", lat: 33.3800, lng: 126.2800, t: "EPF", w: "24시간 온수 수영장과 사우나가 있는 언덕 위 집", s: "에어비앤비 4.94점 · 후기 111개", kw: "오형제 풀빌라 제주" },
+  { n: "나누스테이 (애월 바닷가마을)", c: "stay", a: "애월", lat: 33.4700, lng: 126.3100, t: "INF", w: "바닷가 마을 독채 감성숙소, 조용히 쉬기 좋아요", s: "에어비앤비 등록 숙소", kw: "애월 나누스테이" },
+  // ---- 레저 ----
+  { n: "쇠소깍 투명카약", c: "leisure", a: "서귀포 하효", lat: 33.2562, lng: 126.6226, t: "IPS", w: "화산 계곡의 초록빛 물 위에서 투명카약·테우 체험", s: "여행 상품 소개글", kw: "쇠소깍 투명카약" },
+  { n: "하도 카약·스노클링", c: "leisure", a: "구좌 하도", lat: 33.5200, lng: 126.9000, t: "EPS", w: "투명카약·바다카약·스노클링을 묶어서 체험", s: "마이리얼트립 4.7점 · 후기 110개", kw: "하도 카약 스노클링" },
+  { n: "곽지해수욕장 서핑", c: "leisure", a: "애월 곽지", lat: 33.4500, lng: 126.3050, t: "EPS", w: "초보 강습·렌탈이 많은 서핑 스팟", s: "여행 상품 4.9점 · 후기 51개", kw: "곽지해수욕장 서핑" },
+  { n: "중문색달해변 서핑", c: "leisure", a: "중문", lat: 33.2450, lng: 126.4100, t: "EPT", w: "제주 대표 서핑 해변, 강습 상품 다수", s: "여행 상품 소개글", kw: "중문 서핑 강습" },
+  { n: "성읍랜드 승마", c: "leisure", a: "표선 성읍", lat: 33.3890, lng: 126.7980, t: "SJI", w: "제주에서 오래된 승마 체험장 중 하나, 풍경이 좋아요", s: "여행 상품 소개글", kw: "성읍랜드 승마" },
+  { n: "한라산 성판악 코스 등반", c: "leisure", a: "제주시/서귀포 경계", lat: 33.3850, lng: 126.6130, t: "JIS", w: "사전 예약과 계획이 필요한 정통 등반 코스", s: "론리플래닛 2026 '한라산' 언급", kw: "한라산 성판악 탐방예약" },
+  { n: "우도 자전거 일주", c: "leisure", a: "우도", lat: 33.5000, lng: 126.9500, t: "PEN", w: "내키는 곳마다 멈추며 섬 한 바퀴 즉흥 라이딩", s: "", kw: "우도 자전거 대여" },
+  { n: "제주올레 7코스 (외돌개~)", c: "leisure", a: "서귀포", lat: 33.2400, lng: 126.5450, t: "JNI", w: "구간을 정해 차근차근 걷는 올레길 대표 코스", s: "한국관광공사 100선 첫 번째로 소개(올레길)", kw: "제주올레 7코스" }
+];
+
+// places.js(공공데이터로 만든 대량 장소)가 있으면 합치고, 없으면 위 직접 모은 장소만 사용
+const ALL = P.concat(Array.isArray(window.PLACES) ? window.PLACES : []);
+
+const AREAS = [
+  ["제주시 (공항 근처)", 33.5070, 126.4930], ["애월", 33.4620, 126.3300], ["한림·협재", 33.3940, 126.2650],
+  ["서귀포시", 33.2540, 126.5600], ["중문", 33.2480, 126.4100], ["남원·표선", 33.3000, 126.7000],
+  ["성산·우도", 33.4580, 126.9200], ["함덕·조천", 33.5430, 126.6700], ["김녕·구좌", 33.5560, 126.7600]
+];
+
+// ================= 상태/유틸 =================
+let me = null, mbti = "", cat = "all", map = null, layer = null, shown = [];
+const $ = id => document.getElementById(id);
+const NAVER_MAP = k => "https://map.naver.com/p/search/" + encodeURIComponent(k + " 제주");
+const NAVER_IMG = k => "https://search.naver.com/search.naver?where=image&query=" + encodeURIComponent(k + " 제주");
+const NAVER_SRCH =k => "https://search.naver.com/search.naver?query=" + encodeURIComponent(k + " 제주 후기 재방문");
+const dist = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180, dl = r(c - a), dg = r(d - b);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const score = p => [...p.t].filter(ch => mbti.includes(ch)).length;
+
+// 입력 UI
+const chips = $("chips");
+["ISTJ","ISFJ","INFJ","INTJ","ISTP","ISFP","INFP","INTP","ESTP","ESFP","ENFP","ENTP","ESTJ","ESFJ","ENFJ","ENTJ"].forEach(k => {
+  const b = document.createElement("button"); b.textContent = k; b.onclick = () => { $("mbti").value = k; }; chips.appendChild(b); });
+$("area").innerHTML = '<option value="">지역 선택</option>' + AREAS.map((a, i) => `<option value="${i}">${a[0]}</option>`).join("");
+$("area").onchange = e => { if (e.target.value !== "") { const a = AREAS[+e.target.value]; me = { lat: a[1], lng: a[2], label: a[0] }; } };
+$("gps").onclick = () => {
+  if (!navigator.geolocation) { $("err").textContent = "이 브라우저는 위치 기능을 지원하지 않아요. 지역을 선택해 주세요."; return; }
+  $("gps").textContent = "찾는 중…";
+  navigator.geolocation.getCurrentPosition(
+    pos => { me = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: "현재 위치" }; $("gps").textContent = "📍 위치 확인됨"; $("area").value = ""; $("err").textContent = ""; },
+    () => { $("gps").textContent = "📍 현재 위치"; $("err").textContent = "위치를 가져오지 못했어요. 아래에서 지역을 선택해 주세요."; });
+};
+$("go").onclick = run;
+$("mbti").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+
+function run() {
+  const v = $("mbti").value.trim().toUpperCase();
+  if (!/^[EI][SN][TF][JP]$/.test(v)) { $("err").textContent = "MBTI 4글자를 정확히 입력해 주세요 (예: ENFP)"; return; }
+  if (!me) { $("err").textContent = "현재 위치 버튼을 누르거나 지역을 선택해 주세요"; return; }
+  $("err").textContent = ""; mbti = v; cat = "all";
+  $("result").style.display = "block";
+  $("summary").innerHTML = `<div style="font-size:20px;font-weight:800">${v} 님을 위한 제주 추천</div><div style="font-size:13px;color:#666;margin-top:4px">📍 ${me.label} 기준 · 취향이 맞는 곳을 가까운 순으로 보여드려요</div>`;
+  initMap(); render();
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+function pickFor(c) {
+  let arr = ALL.filter(p => p.c === c).map(p => ({ ...p, sc: score(p), d: dist(me.lat, me.lng, p.lat, p.lng) }));
+  // 취향 일치 1점 = 거리 25km 가치로 환산: 취향이 맞을수록 우선, 비슷하면 가까운 곳 우선
+  arr.forEach(p => p.rank = p.sc * 25 - p.d);
+  arr.sort((a, b) => b.rank - a.rank);
+  return arr.slice(0, 5).sort((a, b) => a.d - b.d);   // 뽑힌 5곳은 가까운 순으로 표시
+}
+
+function initMap() {
+  if (!window.L) { $("nomap").style.display = "block"; return; }
+  $("map").style.display = "block";
+  if (!map) {
+    map = L.map("map");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+  }
+  setTimeout(() => map.invalidateSize(), 50);
+}
+
+function render() {
+  // 탭
+  const cats = ["all", ...Object.keys(CAT)];
+  $("tabs").innerHTML = cats.map(k => `<button class="${k === cat ? "on" : ""}" data-k="${k}">${k === "all" ? "🍊 전체" : CAT[k].name}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { cat = b.dataset.k; render(); });
+
+  shown = [];
+  (cat === "all" ? Object.keys(CAT) : [cat]).forEach(c => pickFor(c).forEach(p => shown.push(p)));
+  if (cat === "all") shown.sort((a, b) => a.d - b.d);
+  shown.forEach((p, i) => p.no = i + 1);
+
+  $("list").innerHTML = shown.map(p => `
+    <div class="card" id="card${p.no}" data-i="${p.no}">
+      <div class="num" style="background:${CAT[p.c].color}">${p.no}</div>
+      ${p.img ? `<img class="ph" src="${p.img}" loading="lazy" referrerpolicy="no-referrer" alt="${p.n}" onerror="this.outerHTML='<div class=&quot;ph none&quot;>${CAT[p.c].name.split(' ')[0]}</div>'">` : `<div class="ph none">${CAT[p.c].name.split(' ')[0]}</div>`}
+      <div class="info">
+        <div class="nm">${p.n}</div>
+        <div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${p.d < 10 ? p.d.toFixed(1) : Math.round(p.d)}km · 취향 일치 ${p.sc}/4</div>
+        <div class="why">${p.w}</div>
+        <div class="src">${p.s ? "✔ 근거: " + p.s : "제주 대표 장소 (별점·리뷰는 아래 버튼으로 확인)"}</div>
+        <div class="links">
+          <a href="${NAVER_MAP(p.kw)}" target="_blank" rel="noopener">⭐ 네이버 별점·리뷰</a>
+          <a class="b" href="${NAVER_IMG(p.kw)}" target="_blank" rel="noopener">📷 네이버 사진</a>
+          <a class="b" href="${NAVER_SRCH(p.kw)}" target="_blank" rel="noopener">📝 블로그 후기</a>
+        </div>
+      </div>
+    </div>`).join("");
+  document.querySelectorAll(".card").forEach(el => el.onclick = e => { if (e.target.closest("a")) return; focusPin(+el.dataset.i); });
+  drawMap();
+}
+
+function drawMap() {
+  if (!map) return;
+  layer.clearLayers();
+  const pts = [[me.lat, me.lng]];
+  L.marker([me.lat, me.lng], { icon: L.divIcon({ className: "", html: '<div class="pin" style="background:#222">나</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(layer);
+  shown.forEach(p => {
+    const m = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "", html: `<div class="pin" style="background:${CAT[p.c].color}">${p.no}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) });
+    m.bindPopup(`<b>${p.no}. ${p.n}</b><br>${CAT[p.c].name} · ${p.a}`);
+    m.on("click", () => highlight(p.no));
+    m.addTo(layer); p.marker = m; pts.push([p.lat, p.lng]);
+  });
+  map.fitBounds(pts, { padding: [30, 30] });
+}
+function highlight(no) { document.querySelectorAll(".card").forEach(c => c.classList.remove("hl")); const el = $("card" + no); if (el) { el.classList.add("hl"); el.scrollIntoView({ behavior: "smooth", block: "center" }); } }
+function focusPin(no) { highlight(no); const p = shown.find(x => x.no === no); if (p && map && p.marker) { map.setView([p.lat, p.lng], 12); p.marker.openPopup(); $("map").scrollIntoView({ behavior: "smooth", block: "center" }); } }
+
+$("note").innerHTML = `<b>꼭 읽어 주세요</b><br>
+· 네이버 별점·리뷰 수·'요즘 뜨는' 지표는 API 없이 가져올 수 없어서 <b>화면에 숫자로 넣지 않았어요.</b> 대신 각 카드의 <b>[네이버지도]</b> 버튼으로 별점과 리뷰 수(4.5점·300개 이상인지)를, <b>[후기·재방문 검색]</b> 버튼으로 재방문 후기를 바로 확인할 수 있어요.<br>
+· '✔ 근거'가 적힌 곳은 웹 검색으로 확인한 출처(기사·예약 플랫폼 평점)가 있는 곳이고, 나머지는 제주 대표 장소예요.<br>
+· 지도 핀 위치는 <b>대략적인 위치</b>예요. 정확한 위치와 영업시간은 네이버지도 버튼으로 확인해 주세요.<br>
+· 취향 일치는 장소 성격과 MBTI 글자가 겹치는 개수(최대 4)로 계산한 참고용이에요.`;
+</script>
+</body>
+</html>

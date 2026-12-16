@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🍊 제주 여행 퀴즈</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #fff7e6; margin: 0; display: flex; justify-content: center; padding: 24px; }
+  .card { background: #fff; max-width: 480px; width: 100%; border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  .progress { color: #888; font-size: 14px; margin-bottom: 12px; }
+  .q { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+  button.opt { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; border: 2px solid #ffd699; background: #fffaf0; border-radius: 10px; font-size: 16px; cursor: pointer; }
+  button.opt:hover:not(:disabled) { background: #ffedcc; }
+  button.opt.correct { background: #c8f7c5; border-color: #4caf50; }
+  button.opt.wrong { background: #ffd0d0; border-color: #e53935; }
+  .explain { margin: 12px 0; padding: 10px; background: #f3f3f3; border-radius: 8px; font-size: 14px; display: none; }
+  .next { display: none; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #ff9800; color: #fff; font-size: 16px; cursor: pointer; }
+  .result { text-align: center; font-size: 18px; }
+  .big { font-size: 48px; margin: 12px 0; }
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<script>
+const quiz = [
+  { q: "제주도에서 가장 높은 산은?", o: ["성산일출봉", "한라산", "산방산", "금오름"], a: 1, e: "한라산은 해발 1,947m로 남한에서 가장 높은 산이에요." },
+  { q: "제주 방언으로 '혼저 옵서예'의 뜻은?", o: ["안녕히 가세요", "빨리 먹어요", "어서 오세요", "고맙습니다"], a: 2, e: "'혼저 옵서예'는 '어서 오세요'라는 환영 인사예요." },
+  { q: "제주의 상징인 '돌하르방'의 주된 역할은?", o: ["마을 입구를 지키는 수호신", "바람의 방향 알리기", "무덤 표시", "배 묶는 말뚝"], a: 0, e: "성문 앞에 세워 마을을 지키는 수호신 역할을 했어요." },
+  { q: "바다에서 해산물을 따는 제주의 여성 잠수부를 무엇이라 부를까요?", o: ["해녀", "어부", "뱃사공", "등대지기"], a: 0, e: "해녀문화는 유네스코 인류무형문화유산이에요." },
+  { q: "제주의 대표 감귤 품종이 아닌 것은?", o: ["한라봉", "천혜향", "레드향", "샤인머스캣"], a: 3, e: "샤인머스캣은 포도 품종이에요! 🍇" },
+  { q: "일출 명소로 유명한 '일출봉'의 정식 이름은?", o: ["우도봉", "성산일출봉", "송악산", "용두암"], a: 1, e: "성산일출봉은 유네스코 세계자연유산이에요." },
+  { q: "제주에 '많은 것 세 가지(삼다)'가 아닌 것은?", o: ["돌", "바람", "여자", "눈"], a: 3, e: "삼다(三多)는 돌·바람·여자예요." }
+];
+let i = 0, score = 0;
+const app = document.getElementById("app");
+
+function render() {
+  if (i >= quiz.length) return showResult();
+  const c = quiz[i];
+  app.innerHTML = `<h1>🍊 제주 여행 퀴즈</h1>
+    <div class="progress">${i + 1} / ${quiz.length}</div>
+    <div class="q">${c.q}</div>
+    ${c.o.map((t, k) => `<button class="opt" data-k="${k}">${t}</button>`).join("")}
+    <div class="explain" id="ex">${c.e}</div>
+    <button class="next" id="nx">${i === quiz.length - 1 ? "결과 보기" : "다음 문제"}</button>`;
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.k));
+  document.getElementById("nx").onclick = () => { i++; render(); };
+}
+function pick(k) {
+  const c = quiz[i];
+  if (k === c.a) score++;
+  app.querySelectorAll(".opt").forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === c.a) b.classList.add("correct");
+    else if (idx === k) b.classList.add("wrong");
+  });
+  document.getElementById("ex").style.display = "block";
+  document.getElementById("nx").style.display = "block";
+}
+function showResult() {
+  const msg = score >= 6 ? "제주 박사! 🏆" : score >= 4 ? "제주 여행 준비 완료! 🌊" : "혼저 옵서예, 더 공부해요! 📚";
+  app.innerHTML = `<div class="result"><h1>🍊 결과</h1><div class="big">${score} / ${quiz.length}</div><p>${msg}</p><button class="next" style="display:block" onclick="i=0;score=0;render()">다시 하기</button></div>`;
+}
+render();
+</script>
+</body>
+</html>

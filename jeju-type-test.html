@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🍊 나의 제주 여행 유형 테스트</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px; font-family: system-ui, "Malgun Gothic", sans-serif; background: linear-gradient(160deg, #fff3d6, #d9f1ff); transition: background .6s; }
+  body.rain { background: linear-gradient(160deg, #cfd9e6, #9fb4c9); }
+  body.wind { background: linear-gradient(160deg, #e3f2ee, #b6dcd2); }
+  body.fog  { background: linear-gradient(160deg, #eeeeee, #cfcfd6); }
+  .card { background: #fff; width: 100%; max-width: 480px; border-radius: 20px; padding: 24px; box-shadow: 0 6px 24px rgba(0,0,0,.15); animation: pop .35s ease; }
+  @keyframes pop { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  .sub { color: #666; margin-bottom: 16px; line-height: 1.5; }
+  .weather { background: #fff8e1; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+  .bar { height: 8px; background: #eee; border-radius: 4px; margin-bottom: 14px; overflow: hidden; }
+  .bar > div { height: 100%; background: #ff9800; transition: width .3s; }
+  .scene { font-size: 40px; text-align: center; margin: 4px 0; }
+  .q { font-size: 18px; font-weight: 700; margin-bottom: 14px; line-height: 1.4; }
+  button.opt { display: block; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px; border: 2px solid #ffd699; background: #fffaf0; border-radius: 12px; font-size: 15px; cursor: pointer; transition: transform .1s; }
+  button.opt:hover { background: #ffedcc; transform: scale(1.01); }
+  button.main { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #ff9800; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  button.ghost { background: #eee; color: #333; }
+  .event { background: #fff0f0; border: 2px dashed #ff6b6b; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .big { font-size: 64px; text-align: center; }
+  .tag { display: inline-block; background: #ffe0b2; border-radius: 20px; padding: 4px 12px; font-size: 13px; margin: 2px 4px 2px 0; }
+  .box { background: #f7f7f7; border-radius: 12px; padding: 12px 14px; margin: 10px 0; line-height: 1.55; font-size: 15px; }
+  .dialect { font-size: 20px; font-weight: 800; text-align: center; color: #e65100; margin: 10px 0; }
+  .stat { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+  .stat .t { width: 64px; } .stat .b { flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; } .stat .b i { display: block; height: 100%; background: #4caf50; }
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<script>
+// ---------- 데이터 ----------
+const TYPES = {
+  oreum:  { icon: "⛰️", name: "오름 정복 탐험가", citrus: "한라봉 🍊", dialect: "\"혼저 올라옵서예!\"", food: "고사리 육개장", course: "새별오름 일출 → 협재 해변 → 한림 칼국수", pair: "cafe", desc: "정상 뷰 하나 보려고 새벽 알람을 맞추는 사람. 체력도 의지도 제주급이에요." },
+  cafe:   { icon: "☕", name: "감성 카페 수집가", citrus: "천혜향 🍋", dialect: "\"이디서 사진 호끔 찍어도 되쿠과?\"", food: "당근 케이크 + 감귤 에이드", course: "애월 해안 카페 → 한담 산책로 → 노을 맛집", pair: "oreum", desc: "음료보다 창가 자리가 중요한 사람. 인생샷 각도는 이미 계산 완료!" },
+  food:   { icon: "🍜", name: "로컬 맛집 사냥꾼", citrus: "레드향 🍎", dialect: "\"맛조수다! 한 그릇 더 줍서!\"", food: "고기국수 + 갈치조림", course: "동문시장 야시장 → 흑돼지 거리 → 해녀의 집 성게국", pair: "drive", desc: "여행의 80%는 식사 일정. 웨이팅 줄도 여행의 일부로 즐기는 미식가예요." },
+  drive:  { icon: "🚗", name: "드라이브 낭만파", citrus: "황금향 ✨", dialect: "\"바당 보멍 가게 마씸~\"", food: "해안도로 휴게소 어묵", course: "해안도로 일주 → 섭지코지 → 비자림로 숲길", pair: "food", desc: "목적지보다 가는 길이 좋은 사람. 플레이리스트가 곧 여행 코스예요." },
+  olle:   { icon: "🥾", name: "올레길 뚜벅이", citrus: "귤 감성 노지감귤 🧡", dialect: "\"천천히 걸으멍 쉬멍 갑서예~\"", food: "올레 국수 + 제철 감귤", course: "올레 7코스 → 외돌개 → 서귀포 매일올레시장", pair: "free", desc: "걷다가 마주치는 우연이 최고의 관광지라고 믿는 슬로우 트래블러예요." },
+  free:   { icon: "🎲", name: "즉흥 하영놀레(많이 놀자)형", citrus: "카라향 🎉", dialect: "\"기영 허게! 이디 가보게!\"", food: "눈에 띄는 아무 식당", course: "지도 안 보고 감 따라 → 우연히 만난 오름 → 노을 보며 마무리", pair: "olle", desc: "계획표? 그런 건 비행기 타기 전에 버렸어요. 우연이 곧 여행이죠." }
+};
+
+const WEATHERS = [
+  { key: "sun",  icon: "☀️", name: "쾌청", cls: "", msg: "오늘은 제주 하늘이 맑아요. 어디든 갈 수 있는 날!", bonus: "olle" },
+  { key: "rain", icon: "🌧️", name: "갑작스러운 비", cls: "rain", msg: "제주 날씨가 변덕을 부립니다. 비가 쏟아지네요!", bonus: "cafe" },
+  { key: "wind", icon: "💨", name: "강풍", cls: "wind", msg: "제주 바람이 심상치 않아요. 모자 조심!", bonus: "drive" },
+  { key: "fog",  icon: "🌫️", name: "짙은 안개", cls: "fog", msg: "안개가 자욱해요. 신비로운 분위기 속 여행!", bonus: "food" }
+];
+
+// 질문: 각 선택지는 유형 점수를 줌. {w}는 오늘 날씨 이름
+const QUESTIONS = [
+  { scene: "✈️", q: "제주공항 도착! 렌터카 수령까지 30분 남았어요. 뭐 하지?", o: [
+    ["공항 근처 맛집부터 검색한다", { food: 2 }],
+    ["벌써 내비에 해안도로를 찍는다", { drive: 2 }],
+    ["일단 걷는다. 어디든 가겠지", { free: 2, olle: 1 }],
+    ["카페 위치와 예약을 점검한다", { cafe: 2 }] ] },
+  { scene: "🗺️", q: "여행 계획은 어떤 스타일이세요?", o: [
+    ["시간 단위 엑셀표 완성", { oreum: 1, cafe: 1 }],
+    ["가고 싶은 곳 3개만 정함", { drive: 1, food: 1 }],
+    ["숙소만 예약했어요", { free: 2 }],
+    ["걷고 싶은 코스만 정했어요", { olle: 2 }] ] },
+  { scene: "⚡", q: "{event}", event: true, o: [] },
+  { scene: "🌅", q: "새벽 5시 알람! 일출을 보러 갈까요?", o: [
+    ["당연하죠, 오름 정상이 기다려요", { oreum: 3 }],
+    ["숙소 창문으로 본다", { cafe: 1, free: 1 }],
+    ["늦잠. 대신 브런치는 확실히", { food: 2 }],
+    ["차 타고 가다 우연히 보는 일출이 최고", { drive: 2 }] ] },
+  { scene: "🍽️", q: "점심 메뉴를 고를 때 나는?", o: [
+    ["웨이팅 1시간이어도 유명한 집", { food: 3 }],
+    ["현지인이 가는 허름한 식당", { free: 1, olle: 1, food: 1 }],
+    ["경치 좋은 곳에서 간단히", { cafe: 1, drive: 1 }],
+    ["걷다가 보이는 곳", { olle: 2, free: 1 }] ] },
+  { scene: "🌇", q: "해 질 녘, 마지막 일정은?", o: [
+    ["바다가 보이는 카페에서 노을 감상", { cafe: 3 }],
+    ["해안도로 달리며 노래 크게 틀기", { drive: 3 }],
+    ["올레길 한 구간 걸으며 마무리", { olle: 3 }],
+    ["오름에서 일몰 보기", { oreum: 3 }] ] },
+  { scene: "🎁", q: "기념품은 뭘 사 갈까요?", o: [
+    ["감귤 초콜릿, 한라봉청", { food: 1, cafe: 1 }],
+    ["돌하르방 키링 같은 소소한 것", { free: 1, olle: 1 }],
+    ["안 사요. 추억이 기념품", { oreum: 1, drive: 1 }],
+    ["현지 시장에서 현지인 추천템", { food: 2 }] ] }
+];
+
+// ---------- 상태 ----------
+let idx = 0, scores = {}, weather = null, eventPick = null;
+const app = document.getElementById("app");
+const pickRand = a => a[Math.floor(Math.random() * a.length)];
+const add = (s) => Object.entries(s).forEach(([k, v]) => scores[k] = (scores[k] || 0) + v);
+
+function start() {
+  idx = 0; scores = {}; eventPick = null;
+  weather = pickRand(WEATHERS);
+  document.body.className = weather.cls;
+  app.innerHTML = `<div class="big">🍊</div>
+    <h1 style="text-align:center">나의 제주 여행 유형 테스트</h1>
+    <p class="sub" style="text-align:center">6가지 유형 중 나는 어떤 여행자일까?<br>오늘 제주의 <b>랜덤 날씨</b>와 <b>돌발 이벤트</b>가 결과를 바꿀 수도 있어요!</p>
+    <div class="weather">${weather.icon} 오늘의 제주 날씨: <b>${weather.name}</b><br>${weather.msg}</div>
+    <button class="main" id="go">여행 출발하기 ✈️</button>`;
+  document.getElementById("go").onclick = render;
+}
+
+function eventQuestion() {
+  const evs = [
+    { text: "🚨 돌발 이벤트! 렌터카 타이어에 펑크가 났어요. 어떻게 할까요?", opts: [
+      ["보험사 부르고 근처 카페에서 대기", { cafe: 2 }], ["오히려 좋아, 걸어서 근처 탐험", { olle: 2, free: 1 }],
+      ["그 김에 근처 로컬 식당 탐방", { food: 2 }], ["침착하게 수리 후 바로 재출발", { drive: 2, oreum: 1 }] ] },
+    { text: "🚨 돌발 이벤트! 계획한 맛집이 갑자기 임시 휴무래요. 어떻게 할까요?", opts: [
+      ["바로 근처 다른 맛집 검색", { food: 3 }], ["지나가다 보이는 아무 식당 입장", { free: 2 }],
+      ["카페로 방향 전환", { cafe: 2 }], ["그냥 드라이브 하며 생각하기", { drive: 2 }] ] },
+    { text: "🚨 돌발 이벤트! 예정 코스 입구가 폐쇄됐어요(제주 날씨 때문). 어떻게 할까요?", opts: [
+      ["다른 오름 코스로 대체", { oreum: 3 }], ["올레길 짧은 구간으로 변경", { olle: 2 }],
+      ["실내 전시·카페로 전환", { cafe: 2 }], ["즉흥으로 길 따라가기", { free: 2, drive: 1 }] ] }
+  ];
+  if (!eventPick) eventPick = pickRand(evs);
+  return eventPick;
+}
+
+function render() {
+  if (idx >= QUESTIONS.length) return result();
+  const c = QUESTIONS[idx];
+  let qtext = c.q, opts = c.o;
+  if (c.event) { const e = eventQuestion(); qtext = `${weather.icon} ${weather.name} 속에서... <br>` + e.text; opts = e.opts; }
+  app.innerHTML = `
+    <div class="bar"><div style="width:${(idx / QUESTIONS.length) * 100}%"></div></div>
+    <div class="weather">${weather.icon} ${weather.name}</div>
+    <div class="scene">${c.scene}</div>
+    <div class="q">${qtext}</div>
+    ${opts.map((o, k) => `<button class="opt" data-k="${k}">${o[0]}</button>`).join("")}`;
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => { add(opts[+b.dataset.k][1]); idx++; render(); });
+}
+
+function result() {
+  // 날씨 보너스: 오늘 날씨와 어울리는 유형에 +1 (신선한 변수!)
+  add({ [weather.bonus]: 1 });
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const topKey = sorted[0][0];
+  const t = TYPES[topKey];
+  const max = sorted[0][1];
+  const pair = TYPES[t.pair];
+  const stats = Object.keys(TYPES).map(k => `<div class="stat"><span class="t">${TYPES[k].icon} ${TYPES[k].name.slice(0, 4)}</span><span class="b"><i style="width:${Math.round(((scores[k] || 0) / max) * 100)}%"></i></span></div>`).join("");
+  app.innerHTML = `
+    <div class="big">${t.icon}</div>
+    <h1 style="text-align:center">${t.name}</h1>
+    <div style="text-align:center">
+      <span class="tag">🍊 감귤로 치면 ${t.citrus}</span>
+      <span class="tag">${weather.icon} ${weather.name} 속 결과</span>
+    </div>
+    <div class="dialect">${t.dialect}</div>
+    <div class="box">${t.desc}</div>
+    <div class="box">🍴 <b>소울푸드</b>: ${t.food}<br>🧭 <b>추천 코스</b>: ${t.course}<br>💞 <b>환상의 여행 짝꿍</b>: ${pair.icon} ${pair.name}</div>
+    <div class="box"><b>유형 점수 분포</b>${stats}</div>
+    <button class="main" id="copy">📋 결과 복사해서 공유하기</button>
+    <button class="main ghost" id="again">🔄 다른 날씨로 다시 하기</button>`;
+  document.getElementById("again").onclick = start;
+  document.getElementById("copy").onclick = () => {
+    const text = `🍊 나의 제주 여행 유형: ${t.icon} ${t.name}\n감귤로 치면 ${t.citrus}\n${t.dialect}\n추천 코스: ${t.course}\n(오늘의 날씨: ${weather.icon} ${weather.name})`;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+      () => alert("복사했어요! 친구에게 붙여넣기 해보세요."),
+      () => prompt("아래 글을 복사하세요", text));
+  };
+}
+start();
+</script>
+</body>
+</html>
