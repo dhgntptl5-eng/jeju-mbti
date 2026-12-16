@@ -45,6 +45,14 @@
   .links a.b { background: #e3f2fd; color: #0d47a1; }
   .note { font-size: 12px; color: #888; line-height: 1.55; background: #fff; border-radius: 12px; padding: 12px; margin-top: 10px; }
   .pin { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+  .qt { position: fixed; inset: 0; z-index: 40; background: #fff7e6; display: flex; flex-direction: column; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; }
+  .qt[hidden] { display: none; }
+  .qt h2 { margin: 6px 0 4px; font-size: 21px; text-align: center; color: #4e2a12; }
+  .qt .prog { text-align: center; font-size: 13px; color: #e65100; font-weight: 700; margin: 8px 0; }
+  .qt .q { font-size: 19px; font-weight: 800; text-align: center; margin: 14px 0; }
+  .qt .opt { display: block; width: 100%; min-height: 56px; margin-top: 10px; border: 2px solid #ffd699; background: #fff; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .qt .res { font-size: 44px; font-weight: 900; text-align: center; letter-spacing: 4px; color: #e65100; margin: 10px 0 4px; }
+  .qt .foot { font-size: 12px; color: #888; text-align: center; margin-top: auto; padding-top: 16px; }
   #result { display: none; }
   .gc { display: flex; align-items: flex-end; gap: 8px; margin: 6px 0 12px; }
   .gc .face { font-size: 46px; line-height: 1; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
@@ -65,15 +73,15 @@
 <div class="wrap">
   <h1>🍊 MBTI 제주 맞춤 추천 지도</h1>
   <p class="slogan">너한테 딱 맞는 제주, 내가 골라 줄게</p>
-  <div class="gc"><span class="face" aria-hidden="true">🍊</span><div class="bubble"><small>귤친</small><span id="gcSay">MBTI랑 지금 위치만 알려 줘. 취향 맞는 곳을 가까운 순으로 골라 올게!</span></div></div>
+  <div class="gc"><span class="face" aria-hidden="true">🍊</span><div class="bubble"><small>귤친</small><span id="gcSay">블로그 그만 봐! MBTI랑 지금 위치만 알려 줘.</span></div></div>
 
   <div class="panel">
-    <div class="lbl">① 너 MBTI 뭐야? <span style="font-weight:400;color:#888">(모르면 <a href="jeju-type-test.html" style="color:#e65100">질문 몇 개만 답해 봐</a>)</span></div>
+    <div class="lbl">① 너 MBTI 뭐야? <span style="font-weight:400;color:#888">(몰라? <a href="#" id="qtOpen" style="color:#e65100">질문 몇 개만 답해 봐</a>)</span></div>
     <div class="row"><input id="mbti" maxlength="4" placeholder="예: ENFP" autofocus></div>
     <div class="chips" id="chips"></div>
     <div class="lbl" style="margin-top:12px">② 지금 어디쯤이야?</div>
     <div class="row">
-      <button class="btn sec" id="gps">📍 현재 위치</button>
+      <button class="btn sec" id="gps">📍 지금 여기야</button>
       <select id="area"></select>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn" id="go" style="flex:1;padding:13px;font-size:17px">골라 줘! ✨</button></div>
@@ -83,11 +91,18 @@
   <div id="result">
     <div class="panel" id="summary" style="text-align:center"></div>
     <div id="map"></div>
+    <div class="sub" id="maphint" style="margin:-4px 0 10px">번호 핀을 누르면 아래 카드로 데려다줄게. 카드를 누르면 지도에서 어디인지 보여 줄게.</div>
     <div class="nomap" id="nomap">지도를 못 불러왔어 (인터넷 연결 확인해 봐). 목록은 그대로 볼 수 있어.</div>
     <div class="tabs" id="tabs"></div>
     <div id="list"></div>
     <div class="note" id="note"></div>
   </div>
+</div>
+<div class="qt" id="qt" hidden role="dialog" aria-label="MBTI 간단 체크">
+  <div class="gc"><span class="face" aria-hidden="true">🍊</span><div class="bubble"><small>귤친</small><span id="qtSay">정답은 없어. 끌리는 쪽 골라!</span></div></div>
+  <h2>몰라도 괜찮아, 질문 몇 개만 답해 봐</h2>
+  <div id="qtBody"></div>
+  <div class="foot">재미로 해 보는 테스트야. 정식 MBTI 검사는 아니야.<button type="button" id="qtClose" class="btn sec" style="display:block;width:100%;margin-top:10px">그냥 닫을래</button></div>
 </div>
 <div class="sharebar"><button type="button" id="share">💬 친구한테 보내기</button></div>
 
@@ -191,17 +206,46 @@ async function shareResult() {
     await navigator.clipboard.writeText(text + "\n" + APP_URL); gcSay("복사했어! 카톡 대화창에 붙여 넣으면 돼"); const b = $("share"); b.textContent = "✔ 복사했어! 카톡에 붙여 넣어 줘"; setTimeout(() => { b.textContent = "💬 친구한테 보내기"; }, 2500);
   } catch (e) { if (e && e.name !== "AbortError") gcSay("공유가 안 됐어. 주소창 링크를 복사해서 보내 줘"); }
 }
-// 입력 UIconst chips = $("chips");
+// 몰라도 괜찮아: 글자마다 질문 하나씩 (재미용 간단 체크)
+const QT = [
+  { q: "여행 첫날 밤, 너는?", a: ["사람 많은 야시장 구경", "E"], b: ["조용한 숙소에서 쉬기", "I"] },
+  { q: "제주에서 더 끌리는 건?", a: ["유명한 곳 직접 가서 확인", "S"], b: ["아무도 모르는 숨은 곳", "N"] },
+  { q: "식당 고를 때 더 중요한 건?", a: ["가격이랑 거리 따져 보기", "T"], b: ["분위기랑 같이 간 사람 기분", "F"] },
+  { q: "여행 계획은?", a: ["시간표 미리 짜 두기", "J"], b: ["그날 기분 따라 가기", "P"] }
+];
+let qtAns = [];
+function qtShow() {
+  const i = qtAns.length;
+  if (i < QT.length) {
+    const c = QT[i];
+    $("qtSay").textContent = i === QT.length - 1 ? "거의 다 왔어!" : "정답은 없어. 끌리는 쪽 골라!";
+    $("qtBody").innerHTML = `<div class="prog">${i + 1} / ${QT.length}</div><div class="q">${c.q}</div>
+      <button type="button" class="opt" data-v="${c.a[1]}">${c.a[0]}</button><button type="button" class="opt" data-v="${c.b[1]}">${c.b[0]}</button>`;
+    $("qtBody").querySelectorAll(".opt").forEach(b => b.onclick = () => { qtAns.push(b.dataset.v); qtShow(); });
+    return;
+  }
+  const v = qtAns.join(""), g = TYPE_GROUP(v);
+  $("qtSay").textContent = "결과 나왔어!";
+  $("qtBody").innerHTML = `<div class="prog">너는 이 유형 같아!</div><div class="res">${v}</div><div style="text-align:center;font-weight:700">${g.name}</div>
+    <button type="button" class="btn" id="qtUse" style="width:100%;min-height:56px;margin-top:18px;font-size:17px">이걸로 골라 줘!</button>
+    <button type="button" class="btn sec" id="qtRe" style="width:100%;min-height:48px;margin-top:8px">다시 해 볼래</button>`;
+  $("qtUse").onclick = () => { $("mbti").value = v; $("qt").hidden = true; gcSay(`${v}로 넣어 뒀어! 이제 어디쯤인지만 알려 줘`); };
+  $("qtRe").onclick = () => { qtAns = []; qtShow(); };
+}
+$("qtOpen").onclick = e => { e.preventDefault(); qtAns = []; $("qt").hidden = false; qtShow(); };
+$("qtClose").onclick = () => { $("qt").hidden = true; };
+// 입력 UI
+const chips = $("chips");
 ["ISTJ","ISFJ","INFJ","INTJ","ISTP","ISFP","INFP","INTP","ESTP","ESFP","ENFP","ENTP","ESTJ","ESFJ","ENFJ","ENTJ"].forEach(k => {
   const b = document.createElement("button"); b.textContent = k; b.onclick = () => { $("mbti").value = k; }; chips.appendChild(b); });
-$("area").innerHTML = '<option value="">지역 선택</option>' + AREAS.map((a, i) => `<option value="${i}">${a[0]}</option>`).join("");
+$("area").innerHTML = '<option value="">지역 고르기</option>' + AREAS.map((a, i) => `<option value="${i}">${a[0]}</option>`).join("");
 $("area").onchange = e => { if (e.target.value !== "") { const a = AREAS[+e.target.value]; me = { lat: a[1], lng: a[2], label: a[0] }; } };
 $("gps").onclick = () => {
   if (!navigator.geolocation) { $("err").textContent = "이 브라우저는 위치를 못 찾아. 지역을 골라 줘!"; return; }
   $("gps").textContent = "찾는 중…";
   navigator.geolocation.getCurrentPosition(
-    pos => { me = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: "현재 위치" }; $("gps").textContent = "📍 위치 확인됨"; $("area").value = ""; $("err").textContent = ""; },
-    () => { $("gps").textContent = "📍 현재 위치"; $("err").textContent = "위치를 못 찾았어. 옆에서 지역을 골라 줘!"; });
+    pos => { me = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: "현재 위치" }; $("gps").textContent = "📍 여기 찾았어"; $("area").value = ""; $("err").textContent = ""; },
+    () => { $("gps").textContent = "📍 지금 여기야"; $("err").textContent = "위치를 못 찾았어. 옆에서 지역을 골라 줘!"; });
 };
 $("go").onclick = run; $("share").onclick = shareResult;
 $("mbti").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
@@ -214,7 +258,8 @@ function run() {
   $("result").style.display = "block"; document.body.classList.add("has-result");
   gcSay(`${v}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`);
   const g = TYPE_GROUP(v); document.body.style.setProperty("--tc", g.c); document.body.style.setProperty("--tink", g.ink);
-  $("summary").innerHTML = `<div style="font-size:20px;font-weight:800">${v}한테 딱인 제주, 골라 왔어!</div><div style="font-size:13px;color:#666;margin-top:4px">📍 ${me.label} 기준 · 취향 맞는 곳을 가까운 순으로 놨어</div><div class="tchip">${g.k} · ${g.name}</div>`;
+  $("summary").innerHTML = `<div style="font-size:20px;font-weight:800">${v}한테 딱인 제주, 골라 왔어!</div><div style="font-size:13px;color:#666;margin-top:4px">📍 ${me.label} 기준 · 취향 맞는 곳을 가까운 순으로 놨어</div><div class="tchip">${g.k} · ${g.name}</div><div><button type="button" id="again" class="btn sec" style="margin-top:10px">다시 고를래</button></div>`;
+  $("again").onclick = () => { $("mbti").focus(); window.scrollTo({ top: 0, behavior: "smooth" }); gcSay("좋아, 다시 알려 줘!"); };
   initMap(); render();
   $("result").scrollIntoView({ behavior: "smooth" });
 }
@@ -228,7 +273,7 @@ function pickFor(c) {
 }
 
 function initMap() {
-  if (!window.L) { $("nomap").style.display = "block"; return; }
+  if (!window.L) { $("nomap").style.display = "block"; $("maphint").style.display = "none"; return; }
   $("map").style.display = "block";
   if (!map) {
     map = L.map("map");
