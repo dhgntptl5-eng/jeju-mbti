@@ -137,7 +137,7 @@ const AREAS = [
 ];
 
 // ================= 상태 =================
-let mbti = "", me = null, cat = "all", quiz = [], say = "블로그 그만 봐! MBTI랑 지금 위치만 알려 줘.";
+let mbti = "", me = null, cat = "food", quiz = [], say = "블로그 그만 봐! MBTI랑 지금 위치만 알려 줘.";
 const $ = (id) => document.getElementById(id);
 const NAVER_MAP = k => "https://map.naver.com/p/search/" + encodeURIComponent(k + " 제주");
 const NAVER_IMG = k => "https://search.naver.com/search.naver?where=image&query=" + encodeURIComponent(k + " 제주");
@@ -191,7 +191,7 @@ function resultView() {
   const g = TYPE_GROUP(mbti), all = picks(), list = cat === "all" ? all : all.filter((p) => p.c === cat);
   document.documentElement.style.setProperty("--tc", g.c); document.documentElement.style.setProperty("--tink", g.ink);
   return bubble(`${mbti}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`) + `
-  <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · 취향 맞는 곳을 가까운 순으로 놨어</div>
+  <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · 취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게</div>
     <span class="tchip">${g.k} · ${g.name}</span></div>
   <div class="cats" role="group" aria-label="카테고리">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}</div>
   ${list.map((p, n) => `<a class="card" href="#place/${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
@@ -207,6 +207,8 @@ function placeView(i) {
   <div class="panel" style="margin-top:6px"><div class="meta">${CAT[p.c].name} · ${p.a}</div><div class="nm" style="font-size:22px">${p.n}</div>
     <div class="meta" style="font-size:14px">📍 여기서 직선 ${km(d)}km · 취향 일치 ${sc}/4 (${mbti})</div></div>
   ${bubble(p.w)}
+  <a class="btn main" href="https://map.kakao.com/link/to/${encodeURIComponent(p.n)},${p.lat},${p.lng}" target="_blank" rel="noopener">🚗 여기로 길찾기 (카카오맵)</a>
+  <p class="note" style="margin:6px 0 12px;text-align:center">카카오맵이 지금 내 위치에서 가는 길을 알려 줘.</p>
   <div class="panel"><div class="meta" style="font-size:13px">${p.s ? "✔ 근거: " + p.s : "제주 대표 장소야 (별점이랑 후기는 아래 버튼으로 직접 확인해 봐)"}</div>
     <div class="links"><a href="${NAVER_MAP(p.kw)}" target="_blank" rel="noopener">⭐ 네이버 별점·리뷰</a><a class="b" href="${NAVER_IMG(p.kw)}" target="_blank" rel="noopener">📷 네이버 사진</a><a class="b" href="${NAVER_SRCH(p.kw)}" target="_blank" rel="noopener">📝 블로그 후기</a></div></div>
   <a class="btn kakao" href="#share">💬 친구한테 보내기</a>`;
@@ -254,7 +256,7 @@ function run() {
   if (!/^[EI][SN][TF][JP]$/.test(v)) { $("err").textContent = "MBTI 4글자로 알려 줘 (예: ENFP)"; sayNow("음? MBTI 4글자로 알려 줘! 예: ENFP"); return; }
   mbti = v;
   if (!me) { $("err").textContent = "어디쯤인지 알려 줘! 지금 여기야를 누르거나 지역을 골라 줘"; sayNow("어디쯤인지 알려 줘! 그래야 가까운 데로 골라 주지"); return; }
-  cat = "all"; location.hash = "result";
+  cat = "food"; location.hash = "result";
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
