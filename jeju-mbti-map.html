@@ -19,8 +19,8 @@
   select { flex: 1; padding: 11px; font-size: 15px; border: 2px solid #ffd699; border-radius: 12px; background: #fff; min-width: 0; }
   .btn { padding: 0 14px; border: 0; border-radius: 12px; background: #ff9800; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; white-space: nowrap; }
   .btn.sec { background: #eee; color: #333; }
-  .chips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
-  .chips button { padding: 6px 0; font-size: 11px; font-weight: 600; border: 1px solid #ffd699; background: #fffaf0; border-radius: 8px; cursor: pointer; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .chips button { min-height: 44px; padding: 6px 0; font-size: 14px; font-weight: 600; border: 1px solid #ffd699; background: #fffaf0; border-radius: 8px; cursor: pointer; }
   .err { color: #d32f2f; font-size: 13px; min-height: 16px; margin-top: 4px; }
   #map { height: 300px; border-radius: 14px; margin-bottom: 12px; display: none; z-index: 0; }
   .nomap { display: none; background: #fff; border-radius: 12px; padding: 10px; font-size: 12px; color: #888; margin-bottom: 12px; }
@@ -46,6 +46,15 @@
   .note { font-size: 12px; color: #888; line-height: 1.55; background: #fff; border-radius: 12px; padding: 12px; margin-top: 10px; }
   .pin { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
   #result { display: none; }
+  .gc { display: flex; align-items: flex-end; gap: 8px; margin: 6px 0 12px; }
+  .gc .face { font-size: 46px; line-height: 1; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+  .gc .bubble { position: relative; background: #fff; border: 2px solid #ffb74d; border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 16px; font-weight: 700; line-height: 1.4; color: #4e2a12; }
+  .gc .bubble small { display: block; font-size: 11px; font-weight: 600; color: #e65100; }
+  body.has-result { padding-bottom: 96px; }
+  .sharebar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #fff7e6 30%); }
+  body.has-result .sharebar { display: block; }
+  .sharebar button { display: block; width: 100%; max-width: 532px; margin: 0 auto; min-height: 54px; border: 0; border-radius: 16px; background: #fee500; color: #191919; font-size: 17px; font-weight: 800; box-shadow: 0 3px 12px rgba(0,0,0,.18); cursor: pointer; }
+  .btn, select, .tabs button { min-height: 44px; }
   .slogan { text-align: center; font-size: 17px; font-weight: 800; color: #e65100; margin: 0 0 2px; }
   #summary { border-top: 8px solid var(--tc, #ff9800); }
   .tchip { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--tc, #ff9800); color: var(--tink, #fff); }
@@ -56,7 +65,7 @@
 <div class="wrap">
   <h1>🍊 MBTI 제주 맞춤 추천 지도</h1>
   <p class="slogan">너한테 딱 맞는 제주, 내가 골라 줄게</p>
-  <div class="sub">MBTI랑 지금 위치만 알려 줘. 취향 맞는 곳을 가까운 순으로 골라 올게!</div>
+  <div class="gc"><span class="face" aria-hidden="true">🍊</span><div class="bubble"><small>귤친</small><span id="gcSay">MBTI랑 지금 위치만 알려 줘. 취향 맞는 곳을 가까운 순으로 골라 올게!</span></div></div>
 
   <div class="panel">
     <div class="lbl">① 너 MBTI 뭐야? <span style="font-weight:400;color:#888">(모르면 <a href="jeju-type-test.html" style="color:#e65100">질문 몇 개만 답해 봐</a>)</span></div>
@@ -80,6 +89,7 @@
     <div class="note" id="note"></div>
   </div>
 </div>
+<div class="sharebar"><button type="button" id="share">💬 친구한테 보내기</button></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="places.js" onerror="void 0"></script>
@@ -169,6 +179,18 @@ const score = p => [...p.t].filter(ch => mbti.includes(ch)).length;
 const TYPE_GROUP = v => v[1] === "N"
   ? (v[2] === "F" ? { k: "NF", name: "마음이 통하는 곳 좋아하는 타입", c: "#2e9e6b", ink: "#fff" } : { k: "NT", name: "새롭고 신기한 곳 좋아하는 타입", c: "#6d4fc2", ink: "#fff" })
   : (v[3] === "J" ? { k: "SJ", name: "검증된 곳 좋아하는 타입", c: "#2f6fbf", ink: "#fff" } : { k: "SP", name: "지금 바로 즐기는 곳 좋아하는 타입", c: "#f2b705", ink: "#3a2a00" });
+// 귤친 말풍선
+const gcSay = s => { $("gcSay").textContent = s; };
+// 친구한테 보내기: 휴대폰 기본 공유(카톡 포함) → 안 되면 복사
+const APP_URL = "https://dhgntptl5-eng.github.io/jeju-mbti/jeju-mbti-map.html";
+async function shareResult() {
+  const top = shown.slice().sort((a, b) => a.d - b.d).slice(0, 5).map(p => p.n);
+  const text = `🍊 ${mbti}한테 귤친이 골라 준 제주 ${top.length}곳\n${top.map((n, i) => `${i + 1}. ${n}`).join("\n")}\n너도 MBTI 넣고 골라 받아 봐!`;
+  try {
+    if (navigator.share) { await navigator.share({ title: "귤친이 골라 준 제주", text, url: APP_URL }); return; }
+    await navigator.clipboard.writeText(text + "\n" + APP_URL); gcSay("복사했어! 카톡 대화창에 붙여 넣으면 돼"); const b = $("share"); b.textContent = "✔ 복사했어! 카톡에 붙여 넣어 줘"; setTimeout(() => { b.textContent = "💬 친구한테 보내기"; }, 2500);
+  } catch (e) { if (e && e.name !== "AbortError") gcSay("공유가 안 됐어. 주소창 링크를 복사해서 보내 줘"); }
+}
 // 입력 UIconst chips = $("chips");
 ["ISTJ","ISFJ","INFJ","INTJ","ISTP","ISFP","INFP","INTP","ESTP","ESFP","ENFP","ENTP","ESTJ","ESFJ","ENFJ","ENTJ"].forEach(k => {
   const b = document.createElement("button"); b.textContent = k; b.onclick = () => { $("mbti").value = k; }; chips.appendChild(b); });
@@ -181,15 +203,16 @@ $("gps").onclick = () => {
     pos => { me = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: "현재 위치" }; $("gps").textContent = "📍 위치 확인됨"; $("area").value = ""; $("err").textContent = ""; },
     () => { $("gps").textContent = "📍 현재 위치"; $("err").textContent = "위치를 못 찾았어. 옆에서 지역을 골라 줘!"; });
 };
-$("go").onclick = run;
+$("go").onclick = run; $("share").onclick = shareResult;
 $("mbti").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
 
 function run() {
   const v = $("mbti").value.trim().toUpperCase();
-  if (!/^[EI][SN][TF][JP]$/.test(v)) { $("err").textContent = "MBTI 4글자로 알려 줘 (예: ENFP)"; return; }
-  if (!me) { $("err").textContent = "어디쯤인지 알려 줘! 현재 위치를 누르거나 지역을 골라 줘"; return; }
+  if (!/^[EI][SN][TF][JP]$/.test(v)) { $("err").textContent = "MBTI 4글자로 알려 줘 (예: ENFP)"; gcSay("음? MBTI 4글자로 알려 줘! 예: ENFP"); return; }
+  if (!me) { $("err").textContent = "어디쯤인지 알려 줘! 현재 위치를 누르거나 지역을 골라 줘"; gcSay("어디쯤인지 알려 줘! 그래야 가까운 데로 골라 주지"); return; }
   $("err").textContent = ""; mbti = v; cat = "all";
-  $("result").style.display = "block";
+  $("result").style.display = "block"; document.body.classList.add("has-result");
+  gcSay(`${v}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`);
   const g = TYPE_GROUP(v); document.body.style.setProperty("--tc", g.c); document.body.style.setProperty("--tink", g.ink);
   $("summary").innerHTML = `<div style="font-size:20px;font-weight:800">${v}한테 딱인 제주, 골라 왔어!</div><div style="font-size:13px;color:#666;margin-top:4px">📍 ${me.label} 기준 · 취향 맞는 곳을 가까운 순으로 놨어</div><div class="tchip">${g.k} · ${g.name}</div>`;
   initMap(); render();
