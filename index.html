@@ -52,6 +52,8 @@
   .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--or2); font-weight: 800; text-decoration: none; }
   .note { font-size: 13px; color: #666; line-height: 1.55; margin-top: 12px; }
   .q { font-size: 20px; font-weight: 800; text-align: center; margin: 14px 0; } .prog { text-align: center; font-size: 14px; color: var(--or2); font-weight: 800; }
+  .pbar { height: 8px; border-radius: 99px; background: #ffe0b2; overflow: hidden; margin-top: 6px; } .pbar i { display: block; height: 100%; background: var(--or2); }
+  .opt[aria-pressed=true] { border-color: var(--or2); background: #fff3e0; }
   .opt { display: block; width: 100%; min-height: 58px; margin-top: 10px; border: 2px solid var(--line); background: #fff; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
   .res { font-size: 46px; font-weight: 900; text-align: center; letter-spacing: 4px; color: var(--or2); }
   .preview { white-space: pre-line; background: #fff; border-radius: 16px; padding: 14px; border: 2px dashed var(--line); font-size: 15px; }
@@ -232,20 +234,21 @@ function homeView() {
     <div class="row"><button type="button" class="btn sec" id="gps" style="white-space:nowrap;flex:0 0 auto;width:auto">${me && me.gps ? "📍 여기 찾았어" : "📍 지금 여기야"}</button>
       <select id="area" aria-label="지역 고르기"><option value="">지역 고르기</option>${AREAS.map((a, i) => `<option value="${i}" ${me && !me.gps && me.label === a[0] ? "selected" : ""}>${a[0]}</option>`).join("")}</select></div>
     <button type="button" class="btn main" id="go" style="margin-top:14px">골라 줘! ✨</button>
+    <a class="btn sec" href="#taste/1" style="margin-top:8px">🎯 취향으로 골라 볼래</a>
     <div class="err" id="err" role="alert"></div>
   </div>`;
 }
 
 function resultView() {
   if (!ready()) return needFirst();
-  const g = TYPE_GROUP(mbti), all = picks(), list0 = cat === "all" ? all : all.filter((p) => p.c === cat), list = rainOnly ? list0.filter((p) => p.rain === 2) : list0;
+  const g = TYPE_GROUP(mbti), all = tasteOn && tasteFull() ? tastePicks() : picks(), list0 = cat === "all" ? all : all.filter((p) => p.c === cat), list = rainOnly ? list0.filter((p) => p.rain === 2) : list0;
   document.documentElement.style.setProperty("--tc", g.c); document.documentElement.style.setProperty("--tink", g.ink);
   return bubble(`${mbti}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`) + `
-  <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · 취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게</div>
-    <span class="tchip">${g.k} · ${g.name}</span></div>
+  <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · ${tasteOn && tasteFull() ? "내 취향에 많이 맞는 순으로 놨어" : "취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게"}</div>
+    <span class="tchip">${g.k} · ${g.name}</span>${tasteOn && tasteFull() ? `<div class="meta" style="margin-top:6px">🎯 취향: ${tasteSum()} <button type="button" id="tasteOff" class="btn sec" style="min-height:44px;width:auto;display:inline-flex;padding:0 12px;margin-left:4px">취향 풀기</button></div>` : ""}</div>
   <div class="cats" role="group" aria-label="카테고리">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}<button type="button" id="rainBtn" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>${rainOnly && !list.length ? bubble("이 분류엔 비 오는 날 가기 좋은 곳이 없어. 다른 분류를 눌러 봐!") : ""}${list.length && list[0].d > 15 ? bubble(`이 분류는 ${me.label} 가까이에 아직 데이터가 없어. 가장 가까운 곳이 ${km(list[0].d)}km야 (⚠️ 데이터 부족)`) : ""}
   ${list.map((p, n) => `<a class="card" href="#place/${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
-    <div style="flex:1;min-width:0"><div class="nm">${p.n}${CHK[p.n] ? " ⚠️" : ""}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
+    <div style="flex:1;min-width:0"><div class="nm">${p.n}${CHK[p.n] ? " ⚠️" : ""}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4${tasteOn && p.ts !== undefined ? " · 🎯 맞춤 " + p.ts + "/3" : ""}${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
   <div class="row" style="margin-top:14px"><a class="btn sec" href="#home">다시 고를래</a><a class="btn sec" href="jeju-mbti-map.html">🗺 지도로 보기</a></div>
   <p class="note">🍊 솔직히 말할게: MBTI 성향은 내가 정한 기준이야. 재미로, 참고로 봐 줘! 거리는 직선 거리야.</p>`;
 }
@@ -292,11 +295,39 @@ function shareView() {
     <p class="note">휴대폰 공유 창(카톡 포함)이 열려. 안 열리면 글을 복사해 줄게. 그림이 들어간 카톡 카드는 나중에 만들 거야.</p>`;
 }
 
+// ── 취향 입력 (질문 4개, 한 화면에 하나씩) ──
+const TQ = [
+  { q: "누구랑 가?", say: "같이 가는 사람을 알려 줘!", o: [["🧑", "혼자 가", "혼자"], ["💑", "둘이서", "커플"], ["👨‍👩‍👧", "가족이랑", "가족"], ["👥", "친구들이랑", "친구"]] },
+  { q: "얼마나 멀리 움직일 수 있어?", say: "가까운 곳만 볼지 정해 줘!", o: [["📍", "가까이만 (15km 안)"], ["🚗", "적당히 (30km 안)"], ["🛣️", "멀어도 괜찮아"]] },
+  { q: "시간은 얼마나 있어?", say: "시간에 맞춰 몇 곳 골라 줄게!", o: [["🕒", "반나절 (3곳)"], ["☀️", "하루 (5곳)"], ["🌙", "이틀 이상 (8곳)"]] },
+  { q: "어떤 풍경을 보고 싶어?", say: "마지막 질문이야!", o: [["🌊", "시원한 바다"], ["🌳", "숲이랑 오름"], ["🌅", "노을이랑 일출"], ["🏛️", "감성 · 실내"]] }
+];
+const VIEW = [/바다|오션|해안|해변|서쪽|투명|섬|스노클|카약|서핑|일출봉/, /숲|오름|원시림|능선|곶자왈|폭포|계곡|등반|바위산|억새|정원|안개/, /노을|일출|일몰/, /실내|예술|건축|미디어|카페|호텔|이국|독채|풀빌라/];
+let taste = [], tasteOn = false;
+const tasteFull = () => [0, 1, 2, 3].every((i) => taste[i] !== undefined);
+const tasteSum = () => taste.map((v, i) => TQ[i].o[v][1].replace(/ \(.*\)/, "")).join(" · ");
+function tastePicks() {   // 취향 3가지(동행·거리·풍경) 맞는 수 × 40 + MBTI 일치 × 10 − 거리(km)
+  const FAR = [15, 30, Infinity], N = [3, 5, 8];
+  return ALL.map((p, i) => ({ ...p, i, sc: score(p), d: dist(me.lat, me.lng, p.lat, p.lng) })).map((p) => {
+    const txt = [p.n, p.w, ...(p.tags || [])].join(" ");
+    p.ts = ((p.with || []).includes(TQ[0].o[taste[0]][2]) ? 1 : 0) + (p.d <= FAR[taste[1]] ? 1 : 0) + (VIEW[taste[3]].test(txt) ? 1 : 0); return p;
+  }).sort((a, b) => (b.ts * 40 + b.sc * 10 - b.d) - (a.ts * 40 + a.sc * 10 - a.d)).slice(0, N[taste[2]]);
+}
+function tasteView(arg) {
+  const n = Math.min(4, Math.max(1, +arg || 1)), q = TQ[n - 1];
+  return bubble(q.say) + `<a class="back" href="${n > 1 ? "#taste/" + (n - 1) : "#home"}">‹ ${n > 1 ? "이전 질문" : "홈으로"}</a>
+    <div class="prog" style="margin-top:10px" aria-live="polite">${n} / 4</div><div class="pbar" aria-hidden="true"><i style="width:${n * 25}%"></i></div>
+    <div class="q">${q.q}</div>
+    ${q.o.map(([e, l], i) => `<button type="button" class="opt" data-ta="${n - 1}:${i}" aria-pressed="${taste[n - 1] === i}"><span aria-hidden="true">${e}</span> ${l}</button>`).join("")}
+    ${n === 4 ? `<button type="button" class="btn main" id="tasteGo" style="margin-top:14px">추천 받기 ✨</button>` : ""}
+    <p class="note" style="text-align:center">취향은 친구처럼 가볍게 참고하는 거야. 정답은 없어!</p>`;
+}
+
 // ================= 이동 (주소 # 뒤를 보고 화면을 바꿔요. 휴대폰 뒤로 가기도 돼요) =================
 function route() {
   const [name, arg] = (location.hash.slice(1) || "home").split("/");
   const tab = { home: "home", result: "result", place: "result", quiz: "quiz", share: "share" }[name] || "home";
-  $("view").innerHTML = name === "result" ? resultView() : name === "place" ? placeView(+arg) : name === "quiz" ? quizView() : name === "share" ? shareView() : homeView();
+  $("view").innerHTML = name === "result" ? resultView() : name === "place" ? placeView(+arg) : name === "quiz" ? quizView() : name === "taste" ? tasteView(arg) : name === "share" ? shareView() : homeView();
   $("tabs").innerHTML = [["home", "🍊", "홈"], ["result", "📋", "추천"], ["quiz", "❓", "유형 체크"], ["share", "💬", "보내기"]]
     .map(([k, i, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""} class="${!ready() && (k === "result" || k === "share") ? "wait" : ""}"><span class="i" aria-hidden="true">${i}</span>${l}</a>`).join("");
   $("view").scrollTop = 0;
@@ -309,7 +340,7 @@ function run() {
   if (!/^[EI][SN][TF][JP]$/.test(v)) { $("err").textContent = "MBTI 4글자로 알려 줘 (예: ENFP)"; sayNow("음? MBTI 4글자로 알려 줘! 예: ENFP"); return; }
   mbti = v;
   if (!me) { $("err").textContent = "어디쯤인지 알려 줘! 지금 여기야를 누르거나 지역을 골라 줘"; sayNow("어디쯤인지 알려 줘! 그래야 가까운 데로 골라 주지"); return; }
-  cat = "food"; location.hash = "result";
+  cat = tasteOn && tasteFull() ? "all" : "food"; location.hash = "result";
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -317,6 +348,13 @@ document.addEventListener("click", (e) => {
   else if (b.id === "go") run();
   else if (b.dataset.cat) { cat = b.dataset.cat; route(); }
   else if (b.id === "rainBtn") { rainOnly = !rainOnly; route(); }
+  else if (b.dataset.ta) { const [qi, oi] = b.dataset.ta.split(":").map(Number); taste[qi] = oi; location.hash = qi < 3 ? "taste/" + (qi + 2) : "taste/4"; route(); }
+  else if (b.id === "tasteGo") {
+    if (!tasteFull()) { toast("풍경을 하나 골라 줘!"); return; }
+    tasteOn = true;
+    if (ready()) { cat = "all"; location.hash = "result"; } else { say = "취향은 저장했어! 이제 MBTI랑 어디쯤인지만 알려 줘"; location.hash = "home"; }
+  }
+  else if (b.id === "tasteOff") { tasteOn = false; route(); }
   else if (b.dataset.q) { quiz.push(b.dataset.q); route(); }
   else if (b.id === "useQuiz") { mbti = b.dataset.v; quiz = []; say = `${mbti}로 넣어 뒀어! 이제 어디쯤인지만 알려 줘`; location.hash = "home"; }
   else if (b.id === "reQuiz") { quiz = []; route(); }
