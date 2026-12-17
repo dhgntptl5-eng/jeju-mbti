@@ -298,7 +298,7 @@ function shareView() {
 // ── 취향 입력 (질문 4개, 한 화면에 하나씩) ──
 const TQ = [
   { q: "누구랑 가?", say: "같이 가는 사람을 알려 줘!", o: [["🧑", "혼자 가", "혼자"], ["💑", "둘이서", "커플"], ["👨‍👩‍👧", "가족이랑", "가족"], ["👥", "친구들이랑", "친구"]] },
-  { q: "얼마나 멀리 움직일 수 있어?", say: "가까운 곳만 볼지 정해 줘!", o: [["📍", "가까이만 (15km 안)"], ["🚗", "적당히 (30km 안)"], ["🛣️", "멀어도 괜찮아"]] },
+  { q: "오늘 컨디션은 어때?", say: "몸 상태에 맞춰 골라 줄게!", o: [["🔋", "쌩쌩해 (멀어도 OK)"], ["🙂", "보통이야 (30km 안)"], ["😴", "좀 피곤해 (15km 안)"]] },
   { q: "시간은 얼마나 있어?", say: "시간에 맞춰 몇 곳 골라 줄게!", o: [["🕒", "반나절 (3곳)"], ["☀️", "하루 (5곳)"], ["🌙", "이틀 이상 (8곳)"]] },
   { q: "어떤 풍경을 보고 싶어?", say: "마지막 질문이야!", o: [["🌊", "시원한 바다"], ["🌳", "숲이랑 오름"], ["🌅", "노을이랑 일출"], ["🏛️", "감성 · 실내"]] }
 ];
@@ -306,8 +306,8 @@ const VIEW = [/바다|오션|해안|해변|서쪽|투명|섬|스노클|카약|�
 let taste = [], tasteOn = false;
 const tasteFull = () => [0, 1, 2, 3].every((i) => taste[i] !== undefined);
 const tasteSum = () => taste.map((v, i) => TQ[i].o[v][1].replace(/ \(.*\)/, "")).join(" · ");
-function tastePicks() {   // 취향 3가지(동행·거리·풍경) 맞는 수 × 40 + MBTI 일치 × 10 − 거리(km)
-  const FAR = [15, 30, Infinity], N = [3, 5, 8];
+function tastePicks() {   // 취향 3가지(동행·컨디션=거리·풍경) 맞는 수 × 40 + MBTI 일치 × 10 − 거리(km)
+  const FAR = [Infinity, 30, 15], N = [3, 5, 8];
   return ALL.map((p, i) => ({ ...p, i, sc: score(p), d: dist(me.lat, me.lng, p.lat, p.lng) })).map((p) => {
     const txt = [p.n, p.w, ...(p.tags || [])].join(" ");
     p.ts = ((p.with || []).includes(TQ[0].o[taste[0]][2]) ? 1 : 0) + (p.d <= FAR[taste[1]] ? 1 : 0) + (VIEW[taste[3]].test(txt) ? 1 : 0); return p;
