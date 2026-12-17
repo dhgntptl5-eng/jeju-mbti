@@ -2,3 +2,16 @@ tourapi-key.txt
 *.key
 .env
 hello.txt
+
+# 비밀 값 (키·비밀번호·토큰) — 올리지 않아요
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+*-key.txt
+api-key*.txt
+config.local.js
+
+# 테스트하려고 잠깐 만든 파일
+_tmp_*
