@@ -246,9 +246,9 @@ function resultView() {
   return bubble(`${mbti}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`) + `
   <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · ${tasteOn && tasteFull() ? "내 취향에 많이 맞는 순으로 놨어" : "취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게"}</div>
     <span class="tchip">${g.k} · ${g.name}</span>${tasteOn && tasteFull() ? `<div class="meta" style="margin-top:6px">🎯 취향: ${tasteSum()} <button type="button" id="tasteOff" class="btn sec" style="min-height:44px;width:auto;display:inline-flex;padding:0 12px;margin-left:4px">취향 풀기</button></div>` : ""}</div>
-  <div class="cats" role="group" aria-label="카테고리">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}<button type="button" id="rainBtn" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>${rainOnly && !list.length ? bubble("이 분류엔 비 오는 날 가기 좋은 곳이 없어. 다른 분류를 눌러 봐!") : ""}${list.length && list[0].d > 15 ? bubble(`이 분류는 ${me.label} 가까이에 아직 데이터가 없어. 가장 가까운 곳이 ${km(list[0].d)}km야 (⚠️ 데이터 부족)`) : ""}
+  <div class="cats" role="group" aria-label="카테고리" style="${tasteOn && tasteFull() ? "display:none" : ""}">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}<button type="button" id="rainBtn" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>${rainOnly && !list.length ? bubble("이 분류엔 비 오는 날 가기 좋은 곳이 없어. 다른 분류를 눌러 봐!") : ""}${list.length && list[0].d > 15 ? bubble(`이 분류는 ${me.label} 가까이에 아직 데이터가 없어. 가장 가까운 곳이 ${km(list[0].d)}km야 (⚠️ 데이터 부족)`) : ""}
   ${list.map((p, n) => `<a class="card" href="#place/${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
-    <div style="flex:1;min-width:0"><div class="nm">${p.n}${CHK[p.n] ? " ⚠️" : ""}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4${tasteOn && p.ts !== undefined ? " · 🎯 맞춤 " + p.ts + "/3" : ""}${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
+    <div style="flex:1;min-width:0"><div class="nm">${p.n}${CHK[p.n] ? " ⚠️" : ""}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4${tasteOn && p.ts !== undefined ? " · 🎯 " + p.ts.toFixed(1) + "점" : ""}${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${tasteOn && p.tw ? "🎯 " + p.tw : p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
   <div class="row" style="margin-top:14px"><a class="btn sec" href="#home">다시 고를래</a><a class="btn sec" href="jeju-mbti-map.html">🗺 지도로 보기</a></div>
   <p class="note">🍊 솔직히 말할게: MBTI 성향은 내가 정한 기준이야. 재미로, 참고로 봐 줘! 거리는 직선 거리야.</p>`;
 }
@@ -306,14 +306,19 @@ const VIEW = [/바다|오션|해안|해변|서쪽|투명|섬|스노클|카약|�
 let taste = [], tasteOn = false;
 const tasteFull = () => [0, 1, 2, 3].every((i) => taste[i] !== undefined);
 const tasteSum = () => taste.map((v, i) => TQ[i].o[v][1].replace(/ \(.*\)/, "")).join(" · ");
-function tastePicks() {   // 취향 3가지(동행·컨디션=거리·풍경) 맞는 수 × 40 + MBTI 일치 × 10 − 거리(km)
-  const FAR = [Infinity, 30, 15], N = [3, 5, 8];
+function tastePicks() {   // 점수 규칙은 docs/추천규칙.md 와 같아요. 점수 높은 3곳, 이유는 점수 큰 것 2개를 한 줄로
+  const [who, cond, time, view] = taste, WITHS = TQ[0].o[who][2], FAR = [Infinity, 30, 15], TIMED = [20, 40, Infinity];
   return ALL.map((p, i) => ({ ...p, i, sc: score(p), d: dist(me.lat, me.lng, p.lat, p.lng) })).map((p) => {
-    const txt = [p.n, p.w, ...(p.tags || [])].join(" ");
-    p.ts = ((p.with || []).includes(TQ[0].o[taste[0]][2]) ? 1 : 0) + (p.d <= FAR[taste[1]] ? 1 : 0) + (VIEW[taste[3]].test(txt) ? 1 : 0); return p;
-  }).sort((a, b) => (b.ts * 40 + b.sc * 10 - b.d) - (a.ts * 40 + a.sc * 10 - a.d)).slice(0, N[taste[2]]);
-}
-function tasteView(arg) {
+    const r = [], add = (pt, text) => pt > 0 && r.push({ pt, text }), txt = [p.n, p.w, ...(p.tags || [])].join(" ");
+    if ((p.with || []).includes(WITHS)) add(2, { 혼자: "혼자 가기 좋아", 커플: "커플끼리 가기 좋아", 가족: "가족이랑 가기 좋아", 친구: "친구랑 가기 좋아" }[WITHS]);
+    if (p.d <= FAR[cond]) add(2, cond === 0 ? "쌩쌩하니까 멀어도 OK야" : `컨디션 생각해서 ${FAR[cond]}km 안이야`);
+    if (p.d <= TIMED[time]) add(time === 2 ? 0 : 1, time === 0 ? "반나절이면 가까운 게 좋아" : "하루면 가기 딱 좋은 거리야");
+    if (time === 2 && p.c === "stay") add(1, "이틀 이상이면 묵을 곳도 필요해");
+    if (VIEW[view].test(txt)) add(2, TQ[3].o[view][1] + " 풍경이야");
+    if (p.sc) add(p.sc * 0.5, mbti + " 취향이랑 " + p.sc + "개 맞아");
+    p.ts = r.reduce((a, x) => a + x.pt, 0); p.tw = r.sort((a, b) => b.pt - a.pt).slice(0, 2).map((x) => x.text).join(" · ") || "가까운 순으로 골랐어"; return p;
+  }).sort((a, b) => b.ts - a.ts || a.d - b.d).slice(0, 3);
+}function tasteView(arg) {
   const n = Math.min(4, Math.max(1, +arg || 1)), q = TQ[n - 1];
   return bubble(q.say) + `<a class="back" href="${n > 1 ? "#taste/" + (n - 1) : "#home"}">‹ ${n > 1 ? "이전 질문" : "홈으로"}</a>
     <div class="prog" style="margin-top:10px" aria-live="polite">${n} / 4</div><div class="pbar" aria-hidden="true"><i style="width:${n * 25}%"></i></div>
