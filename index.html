@@ -128,6 +128,23 @@ const P = [
   { n: "제주올레 7코스 (외돌개~)", c: "leisure", a: "서귀포", lat: 33.2400, lng: 126.5450, t: "JNI", w: "구간 정해 놓고 차근차근 걷는 올레길 대표 코스야", s: "한국관광공사 100선 첫 번째로 소개(올레길)", kw: "제주올레 7코스" }
 ];
 
+// 동행 · 분위기 태그 · 비 오는 날(2=실내라 좋아 · 1=우산 쓰면 괜찮아 · 0=비 오면 어려워)
+// ※ 장소 종류와 소개글을 보고 내가 정한 기준이에요 (공식 정보 아님)
+const META = {
+  "토평골": [["커플","친구","가족"],["로컬맛집","숯불"],2], "고국수": [["혼자","가족"],["고기국수","공항근처"],2], "일도집": [["친구","가족"],["도민맛집","푸짐"],2],
+  "낭뜰에쉼팡": [["친구","가족"],["흑돼지","한상"],2], "동문시장": [["친구","커플","가족"],["야시장","먹거리"],1], "우진해장국": [["혼자","친구"],["고사리육개장","오래된집"],2], "흑돼지거리": [["친구","가족"],["시끌벅적","흑돼지"],2],
+  "레이지펌프": [["커플","친구"],["오션뷰","바다 전망"],2], "앙뚜아네트": [["커플","친구","가족"],["오션뷰","넓은 카페"],2], "서귀피안베이커리": [["커플","가족"],["일출봉뷰","빵"],2], "웨이뷰": [["커플","친구"],["서쪽바다","노을"],2],
+  "하라케케": [["커플","친구"],["바다 전망","수영장뷰"],2], "모알보알": [["혼자","커플"],["조용함","이국적"],2], "스타벅스 더제주송당파크R": [["친구","가족"],["제주한정","넓은 정원"],2],
+  "성산일출봉": [["커플","가족","친구"],["일출","바다 전망"],0], "사려니숲길": [["혼자","커플"],["숲길","안개"],1], "비자림": [["혼자","커플","가족"],["숲길","천천히"],1], "새별오름": [["친구","커플"],["노을","억새","오름"],0],
+  "용눈이오름": [["혼자","커플"],["오름","완만한 능선"],0], "협재해수욕장": [["가족","커플","친구"],["바다 전망","노을"],0], "섭지코지": [["커플","가족"],["해안 산책","바다 전망"],0], "천지연폭포": [["가족","커플"],["폭포","시내근처"],1],
+  "만장굴": [["가족","친구","커플"],["동굴","시원함"],2], "절물휴양림": [["혼자","가족"],["숲길","조용함"],1], "김녕해수욕장": [["가족","친구","커플"],["투명한 바다"],0], "산방산": [["가족","친구","커플"],["바위산","해안 코스"],0],
+  "환상숲곶자왈공원": [["혼자","커플","가족"],["숲길","원시림"],1], "본태박물관": [["커플","혼자"],["건축","예술"],2], "아르떼뮤지엄 제주": [["커플","친구","가족"],["미디어아트","실내"],2],
+  "롯데호텔 제주": [["가족","커플"],["리조트","중문"],2], "제주신라호텔": [["가족","커플"],["중문해변","호텔"],2], "애월 309뷰스테이": [["친구","가족"],["단체","탁 트인 뷰"],2], "남원 독채 펜션 (위미항 인근)": [["가족","친구"],["독채","정원"],2],
+  "제주화 독채": [["커플","친구"],["자쿠지","바비큐"],2], "중문 오션뷰 객실": [["커플","가족"],["오션뷰","수영장"],2], "오형제 풀빌라": [["친구","가족"],["풀빌라","온수 수영장"],2], "나누스테이 (애월 바닷가마을)": [["혼자","커플"],["조용함","독채"],2],
+  "쇠소깍 투명카약": [["커플","친구"],["카약","계곡"],0], "하도 카약·스노클링": [["친구","커플"],["카약","스노클링"],0], "곽지해수욕장 서핑": [["친구"],["서핑","바다 전망"],0], "중문색달해변 서핑": [["친구"],["서핑","강습"],0],
+  "성읍랜드 승마": [["가족","커플"],["승마","풍경"],0], "한라산 성판악 코스 등반": [["혼자","친구"],["등반","예약 필수"],0], "우도 자전거 일주": [["커플","친구"],["자전거","섬 한 바퀴"],0], "제주올레 7코스 (외돌개~)": [["혼자","친구"],["올레길","해안 걷기"],0]
+};
+P.forEach((p) => { const m = META[p.n]; if (m) { p.with = m[0]; p.tags = m[1]; p.rain = m[2]; } });
 // places.js(공공데이터로 만든 대량 장소)가 있으면 합치고, 없으면 위 직접 모은 장소만 사용
 const ALL = P.concat(Array.isArray(window.PLACES) ? window.PLACES : []);
 
@@ -138,8 +155,9 @@ const AREAS = [
 ];
 
 // ================= 상태 =================
-let mbti = "", me = null, cat = "food", quiz = [], say = "블로그 그만 봐! MBTI랑 지금 위치만 알려 줘.";
+let rainOnly = false, mbti = "", me = null, cat = "food", quiz = [], say = "블로그 그만 봐! MBTI랑 지금 위치만 알려 줘.";
 const $ = (id) => document.getElementById(id);
+const RAIN = ["비 오면 어려워 ☔✖", "우산 쓰면 괜찮아 ☂️", "비 오는 날 가기 좋아 ☔✔"];
 const NAVER_MAP = k => "https://map.naver.com/p/search/" + encodeURIComponent(k + " 제주");
 const NAVER_IMG = k => "https://search.naver.com/search.naver?where=image&query=" + encodeURIComponent(k + " 제주");
 const NAVER_SRCH =k => "https://search.naver.com/search.naver?query=" + encodeURIComponent(k + " 제주 후기 재방문");
@@ -189,14 +207,14 @@ function homeView() {
 
 function resultView() {
   if (!ready()) return needFirst();
-  const g = TYPE_GROUP(mbti), all = picks(), list = cat === "all" ? all : all.filter((p) => p.c === cat);
+  const g = TYPE_GROUP(mbti), all = picks(), list0 = cat === "all" ? all : all.filter((p) => p.c === cat), list = rainOnly ? list0.filter((p) => p.rain === 2) : list0;
   document.documentElement.style.setProperty("--tc", g.c); document.documentElement.style.setProperty("--tink", g.ink);
   return bubble(`${mbti}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`) + `
   <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · 취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게</div>
     <span class="tchip">${g.k} · ${g.name}</span></div>
-  <div class="cats" role="group" aria-label="카테고리">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}</div>
+  <div class="cats" role="group" aria-label="카테고리">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}<button type="button" id="rainBtn" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>${rainOnly && !list.length ? bubble("이 분류엔 비 오는 날 가기 좋은 곳이 없어. 다른 분류를 눌러 봐!") : ""}
   ${list.map((p, n) => `<a class="card" href="#place/${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
-    <div style="flex:1;min-width:0"><div class="nm">${p.n}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4</div><div class="why">${p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
+    <div style="flex:1;min-width:0"><div class="nm">${p.n}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
   <div class="row" style="margin-top:14px"><a class="btn sec" href="#home">다시 고를래</a><a class="btn sec" href="jeju-mbti-map.html">🗺 지도로 보기</a></div>
   <p class="note">🍊 솔직히 말할게: MBTI 성향은 내가 정한 기준이야. 재미로, 참고로 봐 줘! 거리는 직선 거리야.</p>`;
 }
@@ -207,6 +225,7 @@ function placeView(i) {
   const sc = score(p), d = dist(me.lat, me.lng, p.lat, p.lng);
   return `<a class="back" href="#result">‹ 추천으로 돌아가기</a>
   <div class="panel" style="margin-top:6px"><div class="meta">${CAT[p.c].name} · ${p.a}</div><div class="nm" style="font-size:22px">${p.n}</div>
+    ${p.tags ? `<div class="meta" style="font-size:14px;margin-top:6px">🏷 ${p.tags.join(" · ")}</div><div class="meta" style="font-size:14px">👥 ${p.with.join(" · ")} · ${RAIN[p.rain]}</div>` : ""}
     <div class="meta" style="font-size:14px">📍 여기서 직선 ${km(d)}km · 취향 일치 ${sc}/4 (${mbti})</div></div>
   ${bubble(p.w)}
   <a class="btn main" href="https://map.kakao.com/link/to/${encodeURIComponent(p.n)},${p.lat},${p.lng}" target="_blank" rel="noopener">🚗 여기로 길찾기 (카카오맵)</a>
@@ -265,6 +284,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.mbti) { mbti = b.dataset.mbti; $("mbti").value = mbti; document.querySelectorAll("[data-mbti]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
   else if (b.id === "go") run();
   else if (b.dataset.cat) { cat = b.dataset.cat; route(); }
+  else if (b.id === "rainBtn") { rainOnly = !rainOnly; route(); }
   else if (b.dataset.q) { quiz.push(b.dataset.q); route(); }
   else if (b.id === "useQuiz") { mbti = b.dataset.v; quiz = []; say = `${mbti}로 넣어 뒀어! 이제 어디쯤인지만 알려 줘`; location.hash = "home"; }
   else if (b.id === "reQuiz") { quiz = []; route(); }
