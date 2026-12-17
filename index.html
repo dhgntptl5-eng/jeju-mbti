@@ -68,6 +68,7 @@
   <nav class="tabs" id="tabs" aria-label="아래 메뉴"></nav>
   <div id="toast" role="status"></div>
 </div>
+<script src="config.js"></script>
 <script>
 // ================= 데이터 (jeju-mbti-map.html과 같은 장소 · 지역) =================
 const CAT = {
@@ -246,7 +247,7 @@ function resultView() {
   return bubble(`${mbti}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`) + `
   <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · ${tasteOn && tasteFull() ? "내 취향에 많이 맞는 순으로 놨어" : "취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게"}</div>
     <span class="tchip">${g.k} · ${g.name}</span>${tasteOn && tasteFull() ? `<div class="meta" style="margin-top:6px">🎯 취향: ${tasteSum()} <button type="button" id="tasteOff" class="btn sec" style="min-height:44px;width:auto;display:inline-flex;padding:0 12px;margin-left:4px">취향 풀기</button></div>` : ""}</div>
-  <div class="cats" role="group" aria-label="카테고리" style="${tasteOn && tasteFull() ? "display:none" : ""}">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}<button type="button" id="rainBtn" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>${rainOnly && !list.length ? bubble("이 분류엔 비 오는 날 가기 좋은 곳이 없어. 다른 분류를 눌러 봐!") : ""}${list.length && list[0].d > 15 ? bubble(`이 분류는 ${me.label} 가까이에 아직 데이터가 없어. 가장 가까운 곳이 ${km(list[0].d)}km야 (⚠️ 데이터 부족)`) : ""}
+  ${tasteOn && tasteFull() ? aiBoxHtml() : ""}<div class="cats" role="group" aria-label="카테고리" style="${tasteOn && tasteFull() ? "display:none" : ""}">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}<button type="button" id="rainBtn" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>${rainOnly && !list.length ? bubble("이 분류엔 비 오는 날 가기 좋은 곳이 없어. 다른 분류를 눌러 봐!") : ""}${list.length && list[0].d > 15 ? bubble(`이 분류는 ${me.label} 가까이에 아직 데이터가 없어. 가장 가까운 곳이 ${km(list[0].d)}km야 (⚠️ 데이터 부족)`) : ""}
   ${list.map((p, n) => `<a class="card" href="#place/${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
     <div style="flex:1;min-width:0"><div class="nm">${p.n}${CHK[p.n] ? " ⚠️" : ""}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4${tasteOn && p.ts !== undefined ? " · 🎯 " + p.ts.toFixed(1) + "점" : ""}${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${tasteOn && p.tw ? "🎯 " + p.tw : p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
   <div class="row" style="margin-top:14px"><a class="btn sec" href="#home">다시 고를래</a><a class="btn sec" href="jeju-mbti-map.html">🗺 지도로 보기</a></div>
@@ -328,6 +329,40 @@ function tastePicks() {   // 점수 규칙은 docs/추천규칙.md 와 같아요
     <p class="note" style="text-align:center">취향은 친구처럼 가볍게 참고하는 거야. 정답은 없어!</p>`;
 }
 
+// ── AI 추천 (설정은 config.js 한 곳 · '연결 안 함'이면 규칙 추천만 보여 줘요) ──
+const AI_FIND = (id) => ALL[id];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const aiInput = () => ({   // AI에게 보내는 것: MBTI · 고른 답 · 지역 이름 · 장소 목록 (내 위치 좌표는 안 보내요)
+  mbti, area: me.gps ? "현재 위치 (좌표는 보내지 않아요)" : me.label,
+  taste: taste.map((v, i) => ({ q: TQ[i].q, a: TQ[i].o[v][1] })),
+  places: ALL.map((p, i) => ({ id: i, name: p.n, category: CAT[p.c].name, area: p.a, with: p.with || [], tags: p.tags || [], rain: p.rain === undefined ? null : RAIN[p.rain], check: CHK[p.n] || "", km: +dist(me.lat, me.lng, p.lat, p.lng).toFixed(1) }))
+});
+function aiShow(j) {
+  $("aiOut").innerHTML = `<div class="panel">${j.picks.map((p, n) => { const x = AI_FIND(+p.id); return `<div style="margin-bottom:8px"><b>${n + 1}. ${esc(x.n)}</b><br>🤖 ${esc(p.reason)}${CHK[x.n] ? "<br>⚠️ 방문 전에 확인해 봐" : ""}</div>`; }).join("")}<div><b>🗺 코스</b><br>${esc(j.course)}</div><div class="note" style="margin-top:8px">AI 답은 참고용이야. 장소는 앱 목록 안에서만 골랐어.</div></div>`;
+}
+const aiBoxHtml = () => `<div class="panel"><div class="lbl">🤖 AI 추천 (선택)</div><div class="meta" style="font-size:14px;margin-bottom:8px">${aiCfg().enabled ? "AI한테 물어볼 수 있어." : "지금은 AI 연결 안 함 · 눌러도 아래 규칙 추천이 나와."} 보내는 건 MBTI랑 고른 답, 장소 목록이야.</div><button type="button" class="btn sec" id="aiAsk">🤖 AI한테 물어보기</button><div id="aiOut" aria-live="polite" style="margin-top:10px"></div></div>`;const aiCfg = () => window.AI_CONFIG || { enabled: false };
+function aiParse(raw) {   // AI 답이 약속한 형식(정확히 3곳, 목록 안의 id, 이유, 코스)인지 확인해요. 아니면 오류로 보고 규칙 추천을 써요
+  let j = raw; if (typeof j === "string") j = JSON.parse(j.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  if (j && j.answer) j = j.answer;
+  const ok = j && Array.isArray(j.picks) && j.picks.length === 3 && typeof j.course === "string" && j.course.trim()
+    && j.picks.every((p) => AI_FIND(+p.id) && typeof p.reason === "string" && p.reason.trim()) && new Set(j.picks.map((p) => +p.id)).size === 3;
+  if (!ok) throw new Error("답의 형식이 달라요");
+  return j;
+}
+function aiFallback(msg) { $("aiOut").innerHTML = `<div class="msg">${msg}</div>`; }
+async function askAi(btn) {
+  const c = aiCfg();
+  if (!c.enabled || !c.endpoint) return aiFallback("지금은 AI에 연결하지 않았어요. 아래 <b>규칙 추천 3곳</b>을 대신 보여 드려요.");
+  btn.disabled = true; $("aiOut").textContent = "AI가 생각하는 중이에요…";
+  try {
+    const sr = await fetch(c.systemPromptPath); if (!sr.ok) throw new Error("고정 지시 파일을 못 읽었어요");
+    const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), c.timeoutMs || 15000);
+    const r = await fetch(c.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: c.model, system: await sr.text(), input: aiInput() }), signal: ctl.signal });
+    clearTimeout(h); if (!r.ok) throw new Error("연결 오류 " + r.status);
+    aiShow(aiParse(await r.text()));
+  } catch (e) { aiFallback("AI가 답하지 못했어요. 아래 <b>규칙 추천 3곳</b>을 대신 보여 드려요."); }
+  btn.disabled = false;
+}
 // ================= 이동 (주소 # 뒤를 보고 화면을 바꿔요. 휴대폰 뒤로 가기도 돼요) =================
 function route() {
   const [name, arg] = (location.hash.slice(1) || "home").split("/");
@@ -359,6 +394,7 @@ document.addEventListener("click", (e) => {
     tasteOn = true;
     if (ready()) { cat = "all"; location.hash = "result"; } else { say = "취향은 저장했어! 이제 MBTI랑 어디쯤인지만 알려 줘"; location.hash = "home"; }
   }
+  else if (b.id === "aiAsk") askAi(b);
   else if (b.id === "tasteOff") { tasteOn = false; route(); }
   else if (b.dataset.q) { quiz.push(b.dataset.q); route(); }
   else if (b.id === "useQuiz") { mbti = b.dataset.v; quiz = []; say = `${mbti}로 넣어 뒀어! 이제 어디쯤인지만 알려 줘`; location.hash = "home"; }
