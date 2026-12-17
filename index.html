@@ -311,13 +311,13 @@ function tastePicks() {   // 점수 규칙은 docs/추천규칙.md 와 같아요
   return ALL.map((p, i) => ({ ...p, i, sc: score(p), d: dist(me.lat, me.lng, p.lat, p.lng) })).map((p) => {
     const r = [], add = (pt, text) => pt > 0 && r.push({ pt, text }), txt = [p.n, p.w, ...(p.tags || [])].join(" ");
     if ((p.with || []).includes(WITHS)) add(2, { 혼자: "혼자 가기 좋아", 커플: "커플끼리 가기 좋아", 가족: "가족이랑 가기 좋아", 친구: "친구랑 가기 좋아" }[WITHS]);
-    if (p.d <= FAR[cond]) add(2, cond === 0 ? "쌩쌩하니까 멀어도 OK야" : `컨디션 생각해서 ${FAR[cond]}km 안이야`);
+    if (cond > 0 && p.d <= FAR[cond]) add(2, `컨디션 생각해서 ${FAR[cond]}km 안이야`);   // 쌩쌩하면 거리 제한도 점수도 없어요
     if (p.d <= TIMED[time]) add(time === 2 ? 0 : 1, time === 0 ? "반나절이면 가까운 게 좋아" : "하루면 가기 딱 좋은 거리야");
     if (time === 2 && p.c === "stay") add(1, "이틀 이상이면 묵을 곳도 필요해");
-    if (VIEW[view].test(txt)) add(2, TQ[3].o[view][1] + " 풍경이야");
+    if (VIEW[view].test(txt)) add(3, TQ[3].o[view][1] + " 풍경이야");
     if (p.sc) add(p.sc * 0.5, mbti + " 취향이랑 " + p.sc + "개 맞아");
     p.ts = r.reduce((a, x) => a + x.pt, 0); p.tw = r.sort((a, b) => b.pt - a.pt).slice(0, 2).map((x) => x.text).join(" · ") || "가까운 순으로 골랐어"; return p;
-  }).sort((a, b) => b.ts - a.ts || a.d - b.d).slice(0, 3);
+  }).sort((a, b) => (b.ts - b.d * 0.02) - (a.ts - a.d * 0.02)).slice(0, 3);   // 점수가 같으면 가까운 곳, 멀수록 1km당 0.02점 깎아요
 }function tasteView(arg) {
   const n = Math.min(4, Math.max(1, +arg || 1)), q = TQ[n - 1];
   return bubble(q.say) + `<a class="back" href="${n > 1 ? "#taste/" + (n - 1) : "#home"}">‹ ${n > 1 ? "이전 질문" : "홈으로"}</a>
