@@ -1,0 +1,15 @@
+{
+  "name": "MBTI 제주 맞춤 추천 지도",
+  "short_name": "MBTI 제주",
+  "description": "MBTI and location based Jeju picks · 13 languages and dialects",
+  "lang": "ko",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8ef",
+  "theme_color": "#f57c00",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

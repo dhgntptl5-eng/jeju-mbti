@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff9800">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">   <!-- 홈 화면에 설치 -->
+<script>if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 <title>🍊 MBTI 제주 맞춤 추천 지도 · 너한테 딱 맞는 제주, 내가 골라 줄게</title>
 <style>
   :root { --or: #ff9800; --or2: #c2410c; --cream: #fff7e6; --brown: #4e2a12; --muted: #7a675a; --line: #ffd699; --tc: #ff9800; --tink: #fff; }
@@ -13,13 +15,40 @@
   body { font: 16px/1.5 system-ui, "Malgun Gothic", sans-serif; color: #222; background: #f3dcb4; }
   .app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: var(--cream); box-shadow: 0 0 40px rgba(0,0,0,.2); }
   .view { flex: 1; overflow-y: auto; padding: 14px 16px 20px; }
-  .tabs { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid #f0dcc0; padding-bottom: env(safe-area-inset-bottom); }
+  .tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid #f0dcc0; padding-bottom: env(safe-area-inset-bottom); }
   .tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 62px; text-decoration: none; color: #6f5f53; font-size: 13px; font-weight: 800; }
   .tabs a.wait { opacity: .45; }   /* MBTI를 넣기 전에는 흐리게 */
   .tabs a .i { font-size: 22px; line-height: 1; filter: grayscale(.7); opacity: .75; }
   .tabs a[aria-current=page] { color: var(--or2); } .tabs a[aria-current=page] .i { filter: none; opacity: 1; }
   .tabs a[aria-current=page]::before { content: ""; position: absolute; top: 0; left: 50%; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--or); transform: translateX(-50%); }
-  h1 { font-size: 19px; margin: 0; text-align: center; } .slogan { text-align: center; color: var(--or2); font-weight: 800; font-size: 14px; }
+  .langb { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 56px; margin-top: 8px; padding: 6px 14px; border: 2px solid #eee; border-radius: 14px; background: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; color: inherit; text-align: left; }
+  .langb small { display: block; font-size: 13px; font-weight: 600; opacity: .7; } .langb[aria-pressed=true] { border-color: var(--or2, #f57c00); }
+  /* 제주 도우미 (대화창): 말풍선은 위에서 아래로 쌓이고, 입력창은 화면 아래에 붙어요 */
+  .chatlog { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .bub { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+  .bub.bot { align-self: flex-start; background: #fff; border: 2px solid #ffb74d; border-bottom-left-radius: 4px; color: var(--brown); font-weight: 600; }
+  .bub.bot small { display: block; font-size: 13px; color: var(--or2); font-weight: 800; }
+  .bub.me { align-self: flex-end; background: var(--or); color: #3a1d00; font-weight: 700; border-bottom-right-radius: 4px; }
+  .bub.wait { color: var(--muted); font-weight: 700; } .dots i { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; } @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  .chatex { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 4px; }
+  .chatex .ex { min-height: 44px; padding: 6px 14px; border: 2px solid #ffb74d; border-radius: 99px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--brown); text-align: left; cursor: pointer; }
+  .crs { align-self: stretch; display: flex; flex-direction: column; gap: 8px; }
+  .crs-sum { font-size: 14px; font-weight: 800; background: #fff3d6; border-radius: 12px; padding: 8px 12px; overflow-wrap: anywhere; }
+  .crs-card { display: flex; gap: 10px; background: #fff; border: 2px solid #ffb74d; border-radius: 14px; padding: 10px 12px; }
+  .crs-n { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #ff9800; color: #3a1d00; display: grid; place-items: center; font-weight: 800; }
+  .crs-body { min-width: 0; } .crs-body b { font-size: 16px; } .crs-meta { font-size: 13px; color: var(--muted); } .crs-why { font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
+  .crs-btns { display: flex; gap: 8px; } .crs-btns button { flex: 1; min-height: 48px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; border: 2px solid #ff9800; background: #fff; color: #c2410c; }
+  .crs-btns button.go { background: #ff9800; color: #3a1d00; } .crs-btns button:disabled { opacity: .55; cursor: default; }
+  .chatbar { flex: none; display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-top: 1px solid #f0dcc0; }
+  .chatbar input { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 16px; border: 2px solid #ffd699; border-radius: 14px; padding: 0 12px; }
+  .chatbar .btn { width: auto; flex: none; min-height: 48px; padding: 0 16px; font-size: 16px; }
+  #chatFab { position: absolute; right: 14px; bottom: 78px; z-index: 30; width: 56px; height: 56px; border: 0; border-radius: 50%; background: #ff9800; color: #3a1d00; font-size: 26px; line-height: 1; box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; }
+  #chatPanel { position: absolute; left: 10px; right: 10px; bottom: 144px; top: 60px; z-index: 29; display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 2px solid #ffb74d; border-radius: 20px; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+  #chatPanel[hidden] { display: none; }
+  .chathead { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 16px; background: #ff9800; color: #3a1d00; }
+  .chathead small { display: block; font-size: 13px; font-weight: 600; opacity: .85; }
+  .chathead button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.25); color: inherit; font-size: 18px; cursor: pointer; }  h1 { font-size: 19px; margin: 0; text-align: center; } .slogan { text-align: center; color: var(--or2); font-weight: 800; font-size: 14px; }
   .gc { display: flex; align-items: flex-end; gap: 8px; margin: 12px 0; }
   .gc .face { font-size: 44px; line-height: 1; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
   .bubble { background: #fff; border: 2px solid #ffb74d; border-radius: 18px 18px 18px 4px; padding: 10px 14px; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--brown); }
@@ -44,6 +73,15 @@
   .cats button[aria-pressed=true] { background: var(--or); color: #3a1d00; font-weight: 800; }
   .card { display: flex; gap: 10px; background: #fff; border-radius: 14px; padding: 12px; margin-top: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); text-decoration: none; color: inherit; }
   .num { flex: none; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .pick { display: block; width: 100%; margin-top: 12px; padding: 16px; border: 2px solid var(--line); border-radius: 18px; background: #fff; font: inherit; text-align: left; color: var(--brown); text-decoration: none; cursor: pointer; min-height: 88px; } .pick b { display: block; font-size: 19px; } .pick span { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); } .pick.off { opacity: .5; pointer-events: none; }
+  .mode { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: var(--muted); margin: -2px 0 6px; } .mode a, .mode button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font: inherit; font-size: 13px; font-weight: 800; color: var(--or2); text-decoration: none; cursor: pointer; }
+  .hcard { display: block; margin-top: 10px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 16px; background: #fff; color: var(--brown); text-decoration: none; min-height: 44px; } .hcard-top { display: flex; justify-content: space-between; gap: 8px; } .hcard-top span { font-size: 13px; color: var(--muted); white-space: nowrap; } .hcard-c { font-size: 13px; color: var(--muted); margin-top: 4px; } .hcard-p { margin-top: 4px; font-size: 14px; overflow-wrap: anywhere; }
+  .hrow { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 14px; } .hrow:first-of-type { border-top: 0; } .hrow b { text-align: right; overflow-wrap: anywhere; }
+  .ain { width: 100%; min-height: 48px; font: inherit; font-size: 16px; border: 2px solid var(--line); border-radius: 12px; padding: 0 12px; margin-top: 4px; }
+  .mine-sw { display: flex; gap: 6px; margin: 8px 0; background: #fff; border-radius: 16px; padding: 4px; } .mine-sw a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 12px; font-weight: 800; color: var(--brown); text-decoration: none; } .mine-sw a[aria-selected=true] { background: var(--or); color: #3a1d00; }
+  .card[data-go] { cursor: pointer; } .nml { color: inherit; text-decoration: none; }
+  .fav { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -12px -6px -12px 0; padding: 0; border: 0; background: none; font-size: 24px; line-height: 1; color: #f5a623; cursor: pointer; vertical-align: middle; }
+  .rate { display: flex; gap: 6px; margin-top: 4px; } .rate button { flex: 1; min-height: 48px; border: 2px solid var(--line); background: #fff; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; } .rate button small { font-size: 11px; color: var(--muted); } .rate button[aria-pressed=true] { background: var(--or); border-color: var(--or); color: #3a1d00; }
   .nm { font-weight: 800; font-size: 16px; } .meta { font-size: 13px; color: #5f5f5f; } .why { font-size: 14px; margin-top: 2px; }
   .go { flex: none; align-self: center; color: #c9a77a; font-size: 22px; }
   .links { display: grid; gap: 8px; margin-top: 12px; }
@@ -60,6 +98,32 @@
   #toast { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 40; background: #222; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; width: max-content; max-width: 90%; text-align: center; }
   #toast.show { opacity: 1; }
   :focus-visible { outline: 3px solid var(--or2); outline-offset: 2px; }
+  /* 돌하르방 도장 · 도장판 · 할인 카드 */
+  .mk { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 4px double var(--mc); color: var(--mc); border-radius: 50%; line-height: 1; transform: rotate(-10deg); background: #fff; font-weight: 900; }
+  .mk small { font-size: 9px; font-weight: 800; max-width: 80%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .slot { position: relative; aspect-ratio: 1; border: 2px dashed #e6c79a; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #b79c7c; font-weight: 800; font-size: 14px; background: #fffaf0; }
+  .slot.on { border: 2px solid #f3c98f; background: #fff; } .slot .gift { position: absolute; top: -9px; right: -6px; font-size: 15px; }
+  .vcard { border-radius: 20px; padding: 16px; color: #fff; background: linear-gradient(135deg, var(--tc), #4e2a12); box-shadow: 0 6px 18px rgba(0,0,0,.25); margin-bottom: 12px; }
+  .vcard .gr { font-size: 22px; font-weight: 900; } .vcard .no { font-size: 13px; opacity: .9; letter-spacing: 1px; }
+  .pgbar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.3); overflow: hidden; margin: 10px 0 4px; } .pgbar i { display: block; height: 100%; background: #fff; border-radius: 6px; }
+  .rw { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #f0dcc0; } .rw .n { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #f1ebe4; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+  .rw.ok .n { background: var(--or); color: #3a1d00; } .rw .t { flex: 1; font-size: 15px; } .rw .t small { display: block; color: var(--muted); font-size: 12px; }
+  /* 도장판 위에서 돌하르방 도장이 쾅: 인증 완료 때 도장판으로 갑자기 바뀌고, 도장판만 밝게 남아요 */
+  .fxDim { position: absolute; inset: 0; z-index: 60; background: rgba(20,10,0,.82); overflow: hidden; }
+  .fxDim .rays { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; background: repeating-conic-gradient(rgba(255,152,0,.26) 0 10deg, transparent 10deg 20deg); animation: fxspin 8s linear infinite; }
+  .fxFlash { position: absolute; inset: 0; z-index: 64; background: #fff; opacity: 0; pointer-events: none; }
+  .fxBan { position: absolute; left: 0; right: 0; top: 14px; z-index: 63; text-align: center; color: #ffd166; font-size: 32px; font-weight: 900; text-shadow: 0 4px 0 #c2410c, 0 0 18px rgba(255,200,0,.6); pointer-events: none; animation: fxpop .45s cubic-bezier(.2,1.6,.4,1) both; }
+  .fxBan small { display: block; font-size: 16px; color: #fff; text-shadow: none; margin-top: 2px; }
+  .fxEnd { position: absolute; left: 16px; right: 16px; bottom: 84px; z-index: 63; animation: fxpop .35s ease-out both; }
+  .lift { position: relative; z-index: 61; } .lift.shake { animation: fxshake .3s; }
+  .hstamp { position: absolute; z-index: 62; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 12px 8px rgba(0,0,0,.4)); }
+  .slot .mk.new { animation: fxink .35s ease-out both; }
+  @keyframes fxspin { to { transform: rotate(360deg); } }
+  @keyframes fxpop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes fxink { 0% { transform: scale(2.2) rotate(-10deg); opacity: 0; } 100% { transform: scale(1) rotate(-10deg); opacity: 1; } }
+  @keyframes fxshake { 25% { transform: translate(-8px, 4px); } 50% { transform: translate(6px, -4px); } 75% { transform: translate(-4px, 2px); } }
+  @media (prefers-reduced-motion: reduce) { .fxDim .rays, .fxBan, .fxEnd, .lift.shake, .slot .mk.new { animation: none; } }
 </style>
 </head>
 <body>
@@ -68,7 +132,9 @@
   <nav class="tabs" id="tabs" aria-label="아래 메뉴"></nav>
   <div id="toast" role="status"></div>
 </div>
+<script src="i18n.js"></script>   <!-- 언어·사투리 바꾸기 (사전은 lang/ 폴더) -->
 <script src="config.js"></script>
+<script src="config.local.js" onerror="void 0"></script>   <!-- 내 컴퓨터 테스트 전용 (git 에는 안 올라가요). 없으면 그냥 무시해요 -->
 <script>
 // ================= 데이터 (jeju-mbti-map.html과 같은 장소 · 지역) =================
 const CAT = {
@@ -188,6 +254,19 @@ const AREAS = [
   ["성산·우도", 33.4580, 126.9200], ["함덕·조천", 33.5430, 126.6700], ["김녕·구좌", 33.5560, 126.7600]
 ];
 
+// 언어: 한국어로 그린 화면을 i18n.js가 고른 언어·사투리 사전으로 바꿔요. 장소·지역 이름은 길 찾기용으로 한국어 그대로 둬요
+I18N.init([...ALL.flatMap((p) => [p.n, p.a]), ...AREAS.map((a) => a[0])]);
+
+// ── 쓰는 방법: '로그인 없이 쓰기'(기록 안 남김) / '로그인하고 쓰기'(아이디 + 비밀번호, 서버에 계정별 기록) ──
+// 비밀번호는 서버가 해시(PBKDF2)로만 저장해요. 앱은 비밀번호를 어디에도 저장하지 않고, 로그인 열쇠(토큰)만 이 폰에 둬요
+const AKEY = "jejuMbtiAuth";
+let auth = (() => { try { const a = JSON.parse(localStorage.getItem(AKEY) || "null"); return a && a.id && a.token && a.refresh && a.uid ? a : null; } catch (e) { return null; } })();   // { id, uid, token, refresh, exp }
+let useMode = (() => { try { return sessionStorage.getItem("jejuMbtiMode"); } catch (e) { return null; } })() || (auth ? "login" : null);   // "guest" | "login" | null(아직 안 고름)
+const canRecord = () => useMode === "login" && !!auth && SBON();
+const myKey = (k) => auth ? k + ":" + auth.id : null;   // 이 폰에 남기는 기록은 계정마다 따로 (로그인 없이 쓰면 안 남겨요)
+const keep = (k, v) => { if (!canRecord()) return; try { v === null ? localStorage.removeItem(myKey(k)) : localStorage.setItem(myKey(k), v); } catch (e) {} };
+const kept = (k) => { if (!canRecord()) return null; try { return localStorage.getItem(myKey(k)); } catch (e) { return null; } };
+
 // ================= 상태 =================
 let rainOnly = false, mbti = "", me = null, cat = "food", quiz = [], say = "블로그 그만 봐! MBTI랑 지금 위치만 알려 줘.";
 const $ = (id) => document.getElementById(id);
@@ -197,26 +276,67 @@ const NAVER_IMG = k => "https://search.naver.com/search.naver?where=image&query=
 const NAVER_SRCH =k => "https://search.naver.com/search.naver?query=" + encodeURIComponent(k + " 제주 후기 재방문");
 const dist = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180, dl = r(c - a), dg = r(d - b);
   const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
-const score = p => [...p.t].filter(ch => mbti.includes(ch)).length;
+// ── 여행 취향 테스트 (유형 체크 · 20문항 2지선다 · 5영역 × 4문항). 정식 MBTI가 아니라 '여행 취향 유형'이에요 ──
+// 장소 데이터의 성향 글자(t)에 맞춰 점수를 매기려고, 영역 3개는 예전 4문항 테스트와 같은 뜻의 글자로 이어요:
+// 분위기 활기/조용 → E/I, 탐험 유명/숨은 → S/N, 방식 계획/즉흥 → J/P, 소비 실속/경험·분위기 → T/F. 활동 성향은 분류로: 액티비티 → 레저·여행지 +1, 휴식 → 카페 +1
+const TRIP_AX = [
+  { n: "여행 분위기", A: ["활기형", "E"], B: ["조용한형", "I"] },
+  { n: "탐험 성향", A: ["유명 명소형", "S"], B: ["숨은 명소형", "N"] },
+  { n: "여행 방식", A: ["계획형", "J"], B: ["즉흥형", "P"] },
+  { n: "활동 성향", A: ["액티비티형", "A"], B: ["휴식형", "R"] },
+  { n: "소비 취향", A: ["실속형", "T"], B: ["경험·분위기형", "F"] }
+];
+let trip = (() => { try { const a = JSON.parse(kept("jeju-trip") || "null"); return Array.isArray(a) && a.length === 20 ? tripCalc(a) : null; } catch (e) { return null; } })();   // 테스트 결과: { rows: [{ ax, a, b, pick }], label, key(글자), act("A"|"R"|"") }
+function tripCalc(ans) {   // 영역별로 A·B 고른 횟수를 세서, 더 많은 쪽을 그 영역의 취향으로 (2:2면 '반반')
+  const rows = TRIP_AX.map((ax, i) => { const s = ans.slice(i * 4, i * 4 + 4), a = s.filter((v) => v === "A").length, b = s.length - a; return { ax, a, b, pick: a > b ? "A" : b > a ? "B" : "" }; });
+  const nm = (r) => r.pick ? r.ax[r.pick][0] : r.ax.A[0].replace(/형$/, "") + "·" + r.ax.B[0].replace(/형$/, "") + " 반반";
+  const letters = rows.filter((r, i) => i !== 3 && r.pick).map((r) => r.ax[r.pick][1]).join("");
+  return { rows, label: rows.map(nm).join(" · "), key: letters, act: rows[3].pick ? rows[3].ax[rows[3].pick][1] : "" };
+}
+const isMbti = () => /^[EI][SN][TF][JP]$/.test(mbti);
+const tasteKey = () => isMbti() ? mbti : trip ? trip.key : "";
+const maxSc = () => isMbti() ? 4 : trip ? trip.key.length + (trip.act ? 1 : 0) : 4;
+const forWho = () => isMbti() ? mbti + "한테" : "네 여행 취향에";
+const whoTag = () => isMbti() ? mbti : "여행 취향";
+const groupKey = () => { if (isMbti()) return mbti; const k = trip ? trip.key : ""; return (k.match(/[EI]/) || ["E"])[0] + (k.match(/[SN]/) || ["S"])[0] + (k.match(/[TF]/) || ["T"])[0] + (k.match(/[JP]/) || ["J"])[0]; };
+const score = p => { let s = [...p.t].filter(ch => tasteKey().includes(ch)).length;
+  if (!isMbti() && trip) { if (trip.act === "A" && (p.c === "leisure" || p.c === "spot")) s++; if (trip.act === "R" && p.c === "cafe") s++; }
+  return s; };
 
 // 유형 묶음 포인트 색 (결과 화면에만, 콘셉트 문서 기준)
 const TYPE_GROUP = v => v[1] === "N"
   ? (v[2] === "F" ? { k: "NF", name: "마음이 통하는 곳 좋아하는 타입", c: "#2e9e6b", ink: "#fff" } : { k: "NT", name: "새롭고 신기한 곳 좋아하는 타입", c: "#6d4fc2", ink: "#fff" })
   : (v[3] === "J" ? { k: "SJ", name: "검증된 곳 좋아하는 타입", c: "#2f6fbf", ink: "#fff" } : { k: "SP", name: "지금 바로 즐기는 곳 좋아하는 타입", c: "#f2b705", ink: "#3a2a00" });
 const APP_URL = "https://dhgntptl5-eng.github.io/jeju-mbti/";
-const QT = [
-  { q: "여행 첫날 밤, 너는?", a: ["사람 많은 야시장 구경", "E"], b: ["조용한 숙소에서 쉬기", "I"] },
-  { q: "제주에서 더 끌리는 건?", a: ["유명한 곳 직접 가서 확인", "S"], b: ["아무도 모르는 숨은 곳", "N"] },
-  { q: "식당 고를 때 더 중요한 건?", a: ["가격이랑 거리 따져 보기", "T"], b: ["분위기랑 같이 간 사람 기분", "F"] },
-  { q: "여행 계획은?", a: ["시간표 미리 짜 두기", "J"], b: ["그날 기분 따라 가기", "P"] }
+const QT = [   // 4문항씩 TRIP_AX 순서대로. A·B는 답 기록용
+  { q: "제주에서 하루를 보낸다면?", a: "사람 많고 활기찬 거리", b: "조용하고 한적한 장소" },
+  { q: "여행 중 가장 끌리는 분위기는?", a: "북적이는 핫플레이스", b: "여유로운 숨은 명소" },
+  { q: "여행지에서 시간을 보낼 때?", a: "여러 사람과 어울리는 분위기", b: "혼자만의 여유를 즐기는 분위기" },
+  { q: "마음에 드는 장소를 발견하면?", a: "사람들이 많이 찾는 유명 장소도 가본다", b: "나만 알고 싶은 장소를 찾아본다" },
+  { q: "제주 여행에서 더 기대되는 것은?", a: "유명 관광지와 대표 명소", b: "잘 알려지지 않은 새로운 장소" },
+  { q: "처음 보는 음식점에 들어간다면?", a: "검증된 인기 맛집", b: "독특하고 새로운 맛집" },
+  { q: "여행 중 새로운 장소를 발견한다면?", a: "익숙하고 편안한 곳을 선택한다", b: "낯설어도 호기심이 생기면 가본다" },
+  { q: "제주에서 더 해보고 싶은 것은?", a: "이미 유명한 대표 체험", b: "새로운 이색 체험" },
+  { q: "여행을 떠나기 전에는?", a: "방문할 장소와 일정을 미리 정한다", b: "큰 틀만 정하고 현장에서 결정한다" },
+  { q: "맛집을 선택할 때는?", a: "리뷰와 평점을 충분히 확인한다", b: "현장에서 마음에 드는 곳을 고른다" },
+  { q: "다음 장소로 이동할 때는?", a: "미리 정해둔 동선을 따른다", b: "주변에 끌리는 장소가 있으면 바꾼다" },
+  { q: "예상하지 못한 일정 변경이 생기면?", a: "기존 계획대로 진행하고 싶다", b: "새로운 일정도 즐겁게 받아들인다" },
+  { q: "제주에서 하루를 보낸다면?", a: "서핑, 승마, 트레킹 등 활동적인 일정", b: "카페, 바다 감상, 산책 등 여유로운 일정" },
+  { q: "제주에서 더 가보고 싶은 곳은?", a: "오름, 숲길, 해안 트레킹 코스", b: "전망 좋은 카페, 해변 휴식 공간" },
+  { q: "여행 중 가장 만족스러운 순간은?", a: "새로운 경험을 하고 몸을 움직일 때", b: "아름다운 풍경을 바라보며 쉴 때" },
+  { q: "제주에서 시간을 보내고 싶다면?", a: "여러 장소를 돌아다니며 구경하기", b: "한 장소에 오래 머물며 즐기기" },
+  { q: "제주에서 먹고 싶은 음식은?", a: "흑돼지, 갈치조림 등 제주 대표 음식", b: "이색 디저트, 퓨전 음식, 독특한 메뉴" },
+  { q: "맛집을 선택할 때 가장 중요한 것은?", a: "맛과 음식의 품질", b: "분위기와 공간의 매력" },
+  { q: "여행 중 소비한다면?", a: "가성비 좋고 실속 있는 장소", b: "가격이 조금 높아도 특별한 경험을 주는 장소" },
+  { q: "카페를 선택한다면?", a: "커피와 디저트가 맛있는 곳", b: "인테리어와 전망이 특별한 곳" }
 ];
-const ready = () => /^[EI][SN][TF][JP]$/.test(mbti) && me;
+const ready = () => (isMbti() || trip) && me;
 function toast(m) { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove("show"), 2400); }
 function picks() {   // 카테고리마다 5곳: 취향 일치 1개 = 거리 25km 가치, 고른 뒤 가까운 순
   const out = [];
   Object.keys(CAT).forEach((c) => {
     ALL.map((p, i) => ({ ...p, i, sc: score(p), d: dist(me.lat, me.lng, p.lat, p.lng) })).filter((p) => p.c === c)
-      .sort((a, b) => (b.sc * 25 - b.d) - (a.sc * 25 - a.d)).slice(0, 5).forEach((p) => out.push(p));
+      .sort((a, b) => ((b.sc + myPt(b)) * 25 - b.d) - ((a.sc + myPt(a)) * 25 - a.d)).slice(0, 5).forEach((p) => out.push(p));
   });
   return out.sort((a, b) => a.d - b.d);
 }
@@ -226,72 +346,153 @@ const needFirst = () => bubble("먼저 MBTI랑 위치부터 알려 줘! 그래�
 
 // ================= 화면 =================
 function homeView() {
-  return `<h1>🍊 MBTI 제주 맞춤 추천 지도</h1><div class="slogan">너한테 딱 맞는 제주, 내가 골라 줄게</div>${bubble(say)}
+  return `<div style="text-align:right;margin:-4px 0 4px"><a href="#lang" translate="no" aria-label="${I18N.TITLE}" style="display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:44px;padding:4px 14px;border-radius:18px;background:#fff;border:2px solid var(--line, #eee);font-weight:800;font-size:13px;line-height:1.3;text-decoration:none;color:inherit">${I18N.TITLE}<small style="font-weight:600;opacity:.75">✓ ${I18N.label(I18N.LANGS.find((L) => L.code === I18N.code) || I18N.LANGS[0])}</small></a></div>
+  ${modeLine()}<h1>🍊 MBTI 제주 맞춤 추천 지도</h1><div class="slogan">너한테 딱 맞는 제주, 내가 골라 줄게</div>${bubble(say)}
   <div class="panel">
-    <div class="lbl" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">① 너 MBTI 뭐야? <a href="#quiz" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">몰라? 질문 몇 개만 답해 봐 ›</a></div>
+    <div class="lbl" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">① 너 MBTI 뭐야? <a href="#quiz" style="display:inline-flex;align-items:center;min-height:44px;padding:0 4px">몰라? 20문항 여행 취향 테스트 ›</a></div>${trip && !isMbti() ? `<div class="meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff3d6;border-radius:12px;padding:6px 6px 6px 12px;margin:4px 0 8px;font-weight:700">🧭 여행 취향: ${trip.label}<button type="button" id="tripOff" class="btn sec" style="min-height:44px;width:auto;flex:none;padding:0 12px">지우기</button></div>` : ""}
     <input id="mbti" maxlength="4" placeholder="예: ENFP" value="${mbti}" aria-label="MBTI 네 글자" autocomplete="off">
     <div class="chips">${["ISTJ","ISFJ","INFJ","INTJ","ISTP","ISFP","INFP","INTP","ESTP","ESFP","ENFP","ENTP","ESTJ","ESFJ","ENFJ","ENTJ"].map((k) => `<button type="button" data-mbti="${k}" aria-pressed="${k === mbti}">${k}</button>`).join("")}</div>
     <div class="lbl" style="margin-top:16px">② 지금 어디쯤이야?</div>
     <div class="row"><button type="button" class="btn sec" id="gps" style="white-space:nowrap;flex:0 0 auto;width:auto">${me && me.gps ? "📍 여기 찾았어" : "📍 지금 여기야"}</button>
       <select id="area" aria-label="지역 고르기"><option value="">지역 고르기</option>${AREAS.map((a, i) => `<option value="${i}" ${me && !me.gps && me.label === a[0] ? "selected" : ""}>${a[0]}</option>`).join("")}</select></div>
     <button type="button" class="btn main" id="go" style="margin-top:14px">골라 줘! ✨</button>
-    <a class="btn sec" href="#taste/1" style="margin-top:8px">🎯 취향으로 골라 볼래</a>
+    <div class="row" style="margin-top:8px"><a class="btn sec" href="#fav">⭐ 찜한 곳</a><a class="btn sec" href="#visited">✅ 다녀온 곳</a></div>
+    <a class="btn sec" href="#history" style="margin-top:8px">📒 내 추천 기록</a>
+  <a class="btn sec" href="#taste/1" style="margin-top:8px">🎯 취향으로 골라 볼래</a>
     <div class="err" id="err" role="alert"></div>
   </div>`;
 }
 
 function resultView() {
   if (!ready()) return needFirst();
-  const g = TYPE_GROUP(mbti), all = tasteOn && tasteFull() ? tastePicks() : picks(), list0 = cat === "all" ? all : all.filter((p) => p.c === cat), list = rainOnly ? list0.filter((p) => p.rain === 2) : list0;
+  const g = TYPE_GROUP(groupKey()), all = tasteOn && tasteFull() ? tastePicks() : picks(), list0 = cat === "all" ? all : all.filter((p) => p.c === cat), list = rainOnly ? list0.filter((p) => p.rain === 2) : list0;
   document.documentElement.style.setProperty("--tc", g.c); document.documentElement.style.setProperty("--tink", g.ink);
-  return bubble(`${mbti}한테 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`) + `
-  <div class="sum"><b>${mbti}한테 딱인 제주, 골라 왔어!</b><div class="meta">📍 ${me.label} 기준 · ${tasteOn && tasteFull() ? "내 취향에 많이 맞는 순으로 놨어" : "취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게"}</div>
-    <span class="tchip">${g.k} · ${g.name}</span>${tasteOn && tasteFull() ? `<div class="meta" style="margin-top:6px">🎯 취향: ${tasteSum()} <button type="button" id="tasteOff" class="btn sec" style="min-height:44px;width:auto;display:inline-flex;padding:0 12px;margin-left:4px">취향 풀기</button></div>` : ""}</div>
+  return bubble(`${forWho()} 딱인 곳 골라 왔어! 마음에 들면 친구한테도 보내 줘`) + `
+  <div class="sum"><b>${forWho()} 딱인 제주, 골라 왔어!</b>${trip && !isMbti() ? `<div class="meta">🧭 여행 취향: ${trip.label}</div>` : ""}<div class="meta">📍 ${me.label} 기준 · ${tasteOn && tasteFull() ? "내 취향에 많이 맞는 순으로 놨어" : "취향 맞는 곳을 가까운 순으로 놨어 · 먼저 맛집부터 보여 줄게"}</div>
+    <span class="tchip">${isMbti() ? g.k + " · " : ""}${g.name}</span>${tasteOn && tasteFull() ? `<div class="meta" style="margin-top:6px">🎯 취향: ${tasteSum()} <button type="button" id="tasteOff" class="btn sec" style="min-height:44px;width:auto;display:inline-flex;padding:0 12px;margin-left:4px">취향 풀기</button></div>` : ""}</div>
+  <a class="btn main" href="#course" style="margin:10px 0">🗓 하루 코스로 묶어 줘</a>
+  <div class="row" style="margin:-2px 0 10px"><a class="btn sec" href="#fav" data-mine="fav">⭐ 찜한 곳 ${favCount()}</a><a class="btn sec" href="#visited" data-mine="visited">✅ 다녀온 곳 ${doneCount()}</a></div>
   ${tasteOn && tasteFull() ? aiBoxHtml() : ""}<div class="cats" role="group" aria-label="카테고리" style="${tasteOn && tasteFull() ? "display:none" : ""}">${[["all", "🍊 전체"], ...Object.keys(CAT).map((k) => [k, CAT[k].name])].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join("")}<button type="button" id="rainBtn" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>${rainOnly && !list.length ? bubble("이 분류엔 비 오는 날 가기 좋은 곳이 없어. 다른 분류를 눌러 봐!") : ""}${list.length && list[0].d > 15 ? bubble(`이 분류는 ${me.label} 가까이에 아직 데이터가 없어. 가장 가까운 곳이 ${km(list[0].d)}km야 (⚠️ 데이터 부족)`) : ""}
-  ${list.map((p, n) => `<a class="card" href="#place/${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
-    <div style="flex:1;min-width:0"><div class="nm">${p.n}${CHK[p.n] ? " ⚠️" : ""}</div><div class="meta">${CAT[p.c].name} · ${p.a} · 📍 ${km(p.d)}km · 취향 일치 ${p.sc}/4${tasteOn && p.ts !== undefined ? " · 🎯 " + p.ts.toFixed(1) + "점" : ""}${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${tasteOn && p.tw ? "🎯 " + p.tw : p.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
+  ${list.map(cardHtml).join("")}
   <div class="row" style="margin-top:14px"><a class="btn sec" href="#home">다시 고를래</a><a class="btn sec" href="jeju-mbti-map.html">🗺 지도로 보기</a></div>
   <p class="note">🍊 솔직히 말할게: MBTI 성향은 내가 정한 기준이야. 재미로, 참고로 봐 줘! 거리는 직선 거리야.</p>`;
+}
+
+// ================= 하루 코스 (MBTI·위치 + 출발 시각 + 일정 → 시간순 코스) =================
+// 머무는 시간·이동 속도는 자료가 없어서 어림값이에요 (화면에 '어림'이라고 밝혀요). 운영 시간·휴무도 자료에 없어요.
+let crsStart = 10, crsLen = "day";
+const STAY_MIN = { spot: 90, leisure: 90, food: 60, cafe: 50 };
+const PLAN = { half: [["spot", "leisure"], ["food"], ["cafe"]], day: [["spot", "leisure"], ["food"], ["spot", "leisure"], ["cafe"], ["food"]] };
+const moveMin = (d) => Math.max(5, Math.round(d * 1.3 / 45 * 60 / 5) * 5);   // 직선거리 × 1.3(도로) ÷ 시속 45km, 5분 단위
+const clock = (m) => `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`;
+function buildCourse() {   // 지금 자리에서 시작해, 칸마다 '취향 일치 × 10 − 이동 거리 − 출발지에서 거리 × 0.5'가 가장 큰 곳을 고르고 거기서 다음 칸으로
+  let at = { lat: me.lat, lng: me.lng }, t = crsStart * 60; const used = new Set(), out = [];   // 출발지 거리를 같이 봐야 섬을 한 바퀴 도는 지그재그가 줄어요
+  const val = (p) => p.sc * 10 - p.leg - 0.5 * p.home;
+  for (const cats of PLAN[crsLen]) {
+    const pool = ALL.map((p, i) => ({ ...p, i, sc: score(p), leg: dist(at.lat, at.lng, p.lat, p.lng), home: dist(me.lat, me.lng, p.lat, p.lng) }))
+      .filter((p) => cats.includes(p.c) && !used.has(p.i) && (!rainOnly || p.rain === 2));
+    if (!pool.length) { out.push({ miss: cats }); continue; }
+    const p = pool.sort((a, b) => val(b) - val(a))[0], mv = moveMin(p.leg);
+    t += mv; out.push({ ...p, mv, arr: t, stay: STAY_MIN[p.c] }); t += STAY_MIN[p.c];
+    used.add(p.i); at = p;
+  }
+  return { stops: out, end: t };
+}
+function courseView() {
+  if (!ready()) return needFirst();
+  const { stops, end } = buildCourse(), got = stops.filter((s) => !s.miss), total = got.reduce((a, s) => a + s.leg, 0);
+  { const key = [crsStart, crsLen, me.label, tasteKey(), trip ? trip.act : "", rainOnly].join("|"); if (canRecord() && key !== lastCourseKey) { lastCourseKey = key; histSave("day_course", { time: (crsLen === "day" ? "하루" : "반나절") + " · " + crsStart + "시 출발" }, got.map((s) => plc(s, s.w))); } }
+  const lbl = (c) => c.map((k) => CAT[k].name).join(" · ");
+  const far = got.filter((s) => s.leg > 20).length;
+  return bubble(`${forWho()} 맞는 곳으로 ${crsLen === "day" ? "하루" : "반나절"} 코스 짜 봤어! ${me.label} 가까운 데 위주로 이었어${far ? ` · 근데 이 근처엔 데이터가 적어서 20km 넘게 가는 구간이 ${far}번 있어 (⚠️ 데이터 부족)` : ""}`) + `
+  <div class="panel">
+    <div class="lbl">⏰ 몇 시에 출발해?</div>
+    <div class="chips">${[9, 10, 11, 13].map((h) => `<button type="button" data-cs="${h}" aria-pressed="${h === crsStart}">${h}시</button>`).join("")}</div>
+    <div class="lbl" style="margin-top:12px">🗓 얼마나 돌아?</div>
+    <div class="chips">${[["half", "반나절"], ["day", "하루"]].map(([k, l]) => `<button type="button" data-cl="${k}" aria-pressed="${k === crsLen}">${l}</button>`).join("")}<button type="button" data-rain="1" aria-pressed="${rainOnly}">☔ 비 오는 날</button></div>
+  </div>
+  <div class="sum"><b>📍 ${me.label} 출발 · ${clock(crsStart * 60)} → 약 ${clock(end)} 끝</b><div class="meta">${got.length}곳 · 이동 합계 약 ${km(total)}km${rainOnly ? " · ☔ 비 와도 되는 곳만" : ""}</div></div>
+  ${stops.map((s, n) => s.miss ? `<div class="card" style="opacity:.75"><div class="num" style="background:#9aa">${n + 1}</div><div style="flex:1">${lbl(s.miss)}: ${rainOnly ? "비 오는 날 갈 만한 곳이 데이터에 없어서 뺐어" : "갈 만한 곳이 데이터에 없어서 뺐어"} (⚠️ 데이터 부족)</div></div>`
+    : `<div class="meta" style="margin:6px 4px">🚗 약 ${s.mv}분 · ${km(s.leg)}km</div>
+    <a class="card" href="#place/${s.i}"><div class="num" style="background:${CAT[s.c].color}">${n + 1}</div>
+      <div style="flex:1;min-width:0"><div class="meta"><b>${clock(s.arr)} ~ ${clock(s.arr + s.stay)}</b> · ${CAT[s.c].name}</div><div class="nm">${s.n}${CHK[s.n] ? " ⚠️" : ""}${visits[s.n] && visits[s.n].done ? " ✅" : ""}</div>
+      <div class="meta">${s.a} · 취향 일치 ${s.sc}/4${s.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${s.w}</div></div><span class="go" aria-hidden="true">›</span></a>`).join("")}
+  <div class="row" style="margin-top:14px"><a class="btn sec" href="#result">추천 목록 보기</a><a class="btn sec" href="#home">다시 고를래</a></div>
+  <p class="note">🍊 솔직히 말할게: 이동 시간은 직선거리로 어림한 거고, 머무는 시간(여행지·레저 1시간 30분, 맛집 1시간, 카페 50분)도 내가 정한 어림값이야. 운영 시간이랑 쉬는 날은 데이터에 없으니까 가기 전에 꼭 확인해 줘. ⚠️ 붙은 곳은 확인이 더 필요한 곳이야.</p>`;
+}
+
+function langView() {   // 제주를 많이 찾는 나라 순서 (2025년 제주도관광협회 집계) + 한국어 사투리
+  const btn = (L) => `<button type="button" class="langb" data-lang="${L.code}" aria-pressed="${L.code === I18N.code}" translate="no"><span>${I18N.label(L)}<small>${L.sub}</small></span><span>${L.code === I18N.code ? "✓" : ""}</span></button>`;
+  return `<h1 translate="no">${I18N.TITLE}</h1>
+  <div class="panel"><div class="lbl">🌏 외국어 (제주를 많이 찾는 나라 순)</div>${I18N.LANGS.filter((L) => !L.dialect).map(btn).join("")}</div>
+  <div class="panel"><div class="lbl">🗣️ 한국어 사투리 · 제주어</div>${I18N.LANGS.filter((L) => L.dialect).map(btn).join("")}</div>
+  <p class="note">외국어 문장과 사투리는 AI가 만든 초안이라 원어민·지역민 확인 전이야. 장소 이름은 길 찾기를 위해 한국어 그대로 둘게.</p>
+  <a class="btn sec" href="#home">← 홈으로</a>`;
 }
 
 function placeView(i) {
   if (!ready()) return needFirst();
   const p = ALL[i]; if (!p) return bubble("어? 그 장소는 못 찾았어. 추천 목록에서 다시 골라 줘!") + `<a class="btn main" href="#result">📋 추천 목록으로</a>`;
   const sc = score(p), d = dist(me.lat, me.lng, p.lat, p.lng);
+  if (canRecord()) { const v = vOf(p.n); v.views = (v.views || 0) + 1; v.seenAt = Date.now(); vSave(); vPost("view", p, {}); }   // 장소 조회 기록
   return `<a class="back" href="#result">‹ 추천으로 돌아가기</a>
-  <div class="panel" style="margin-top:6px"><div class="meta">${CAT[p.c].name} · ${p.a}</div><div class="nm" style="font-size:22px">${p.n}</div>
+  <div class="panel" style="margin-top:6px"><div class="meta">${CAT[p.c].name} · ${p.a}</div><div class="nm" style="font-size:22px">${p.n}${favBtn(p, i)}</div>
     ${CHK[p.n] ? `<div class="meta" style="font-size:14px;margin-top:6px;color:#9a3d00;font-weight:700">⚠️ 확인 필요 · ${CHK[p.n]}</div>` : ""}
     ${p.tags ? `<div class="meta" style="font-size:14px;margin-top:6px">🏷 ${p.tags.join(" · ")}</div><div class="meta" style="font-size:14px">👥 ${p.with.join(" · ")} · ${RAIN[p.rain]}</div>` : ""}
-    <div class="meta" style="font-size:14px">📍 여기서 직선 ${km(d)}km · 취향 일치 ${sc}/4 (${mbti})</div></div>
+    <div class="meta" style="font-size:14px">📍 여기서 직선 ${km(d)}km · 취향 일치 ${sc}/${maxSc()} (${whoTag()})</div></div>
   ${bubble(p.w)}
   <a class="btn main" href="https://map.kakao.com/link/to/${encodeURIComponent(p.n)},${p.lat},${p.lng}" target="_blank" rel="noopener">🚗 여기로 길찾기 (카카오맵)</a>
   <p class="note" style="margin:6px 0 12px;text-align:center">카카오맵이 지금 내 위치에서 가는 길을 알려 줘.</p>
   <div class="panel"><div class="meta" style="font-size:13px">${p.s ? "✔ 근거: " + p.s : "제주 대표 장소야 (별점이랑 후기는 아래 버튼으로 직접 확인해 봐)"}</div>
     <div class="links"><a href="${NAVER_MAP(p.kw)}" target="_blank" rel="noopener">⭐ 네이버 별점·리뷰</a><a class="b" href="${NAVER_IMG(p.kw)}" target="_blank" rel="noopener">📷 네이버 사진</a><a class="b" href="${NAVER_SRCH(p.kw)}" target="_blank" rel="noopener">📝 블로그 후기</a></div></div>
+  <div class="panel" id="visit">${visitHtml(p, i)}</div>
   <a class="btn kakao" href="#share">💬 친구한테 보내기</a>`;
 }
 
 function quizView() {
   const i = quiz.length;
   if (i < QT.length) {
-    const c = QT[i];
-    return bubble(i === QT.length - 1 ? "거의 다 왔어!" : "정답은 없어. 끌리는 쪽 골라!") + `<h1>몰라도 괜찮아, 질문 몇 개만 답해 봐</h1>
-      <div class="prog" style="margin-top:10px">${i + 1} / ${QT.length}</div><div class="q">${c.q}</div>
-      <button type="button" class="opt" data-q="${c.a[1]}">${c.a[0]}</button><button type="button" class="opt" data-q="${c.b[1]}">${c.b[0]}</button>
-      <p class="note" style="text-align:center">재미로 해 보는 테스트야. 정식 MBTI 검사는 아니야.</p>`;
+    const c = QT[i], ax = TRIP_AX[Math.floor(i / 4)];
+    return bubble(i === QT.length - 1 ? "마지막 문항이야!" : i === 0 ? "MBTI 몰라도 돼. 20문항, 2~3분이면 끝나. 끌리는 쪽 골라!" : "정답은 없어. 끌리는 쪽 골라!") + `<h1>🧭 여행 취향 테스트</h1>
+      <div class="prog" style="margin-top:10px">${i + 1} / ${QT.length} · ${ax.n}</div>
+      <div style="height:8px;border-radius:99px;background:#f3e3c8;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.round(i / QT.length * 100)}%;background:var(--or)"></div></div>
+      <div class="q">${c.q}</div>
+      <button type="button" class="opt" data-q="A">${c.a}</button><button type="button" class="opt" data-q="B">${c.b}</button>
+      ${i ? `<button type="button" class="btn sec" id="quizBack" style="margin-top:12px">‹ 이전 문항</button>` : ""}
+      <p class="note" style="text-align:center">MBTI 검사가 아니야. 제주 장소 추천에 쓰는 여행 취향 테스트야.</p>`;
   }
-  const v = quiz.join(""), g = TYPE_GROUP(v);
-  return bubble("결과 나왔어!") + `<div class="panel" style="text-align:center"><div class="prog">너는 이 유형 같아!</div><div class="res">${v}</div><b>${g.name}</b></div>
-    <button type="button" class="btn main" id="useQuiz" data-v="${v}">이걸로 골라 줘!</button>
+  const t = tripCalc(quiz);
+  return bubble("결과 나왔어! 이 취향으로 제주 골라 줄게") + `<div class="panel"><div class="prog" style="text-align:center">너의 여행 취향 유형</div>
+    <div style="text-align:center;font-size:19px;font-weight:800;margin:6px 0 12px;overflow-wrap:anywhere">${t.label}</div>
+    ${t.rows.map((r) => `<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700"><span>${r.ax.n}</span><span>${r.pick ? r.ax[r.pick][0] : "반반"}</span></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)"><span style="flex:none;width:76px">${r.ax.A[0]} ${r.a}</span>
+        <div style="flex:1;height:10px;border-radius:99px;background:#f3e3c8;overflow:hidden;display:flex"><div style="width:${r.a * 25}%;background:var(--or)"></div></div>
+        <span style="flex:none;width:86px;text-align:right">${r.b} ${r.ax.B[0]}</span></div></div>`).join("")}</div>
+    <button type="button" class="btn main" id="useQuiz" style="margin-top:12px">이 취향으로 골라 줘!</button>
     <button type="button" class="btn sec" id="reQuiz" style="margin-top:8px">다시 해 볼래</button>
-    <p class="note" style="text-align:center">재미로 해 보는 테스트야. 정식 MBTI 검사는 아니야.</p>`;
+    <p class="note" style="text-align:center">MBTI가 아니라 '여행 취향 유형'이야. 영역마다 4문항 중 더 많이 고른 쪽이고, 2:2면 반반이야.</p>`;
 }
 
-function shareText() { const top = picks().slice(0, 5).map((p, n) => `${n + 1}. ${p.n}`); return `🍊 ${mbti}한테 귤친이 골라 준 제주 5곳\n${top.join("\n")}\n너도 MBTI 넣고 골라 받아 봐!`; }
+const oneLine = (s) => { const t = String(s || "").split(/(?<=[.!?])\s/)[0].trim(); return t.length > 40 ? t.slice(0, 39) + "…" : t; };
+// '확인 필요' 내용(별점·시설·운영 등)이 설명에 섞인 곳은 친구에게 퍼지지 않게, 태그와 분류로만 한 줄을 만들어요
+const shareWhy = (p) => {
+  const ck = CHK[p.n]; if (!ck || ck === NOSRC) return oneLine(p.w);
+  const sq = (s) => s.replace(/\s/g, ""), SKIP = { "제주한정": /제주에만/ };   // 확인 필요 글에 나온 태그(예: 수영장, 제주에만 있는 매장)는 빼요
+  const cat = CAT[p.c].name.replace(/^\S+\s/, ""), tags = (p.tags || []).filter((t) => !sq(ck).includes(sq(t)) && !(SKIP[t] && SKIP[t].test(ck))).slice(0, 2);
+  const head = tags.join(" · ");
+  return head ? (head.endsWith(cat) ? head : `${head} ${cat}`) : cat;
+};
+function shareText() {   // 카톡에 붙여 넣기 좋게: 제목 한 줄 → 장소마다 이름·한 줄 이유·거리 → 서비스 이름과 주소 (이름은 받지 않아서 MBTI로 불러요)
+  const on = tasteOn && tasteFull(), seen = new Set();
+  const list = on ? tastePicks() : picks().filter((p) => !seen.has(p.c) && seen.add(p.c)).slice(0, 3);   // 일반 추천은 분류가 겹치지 않게 3곳
+  return [(isMbti() ? `🍊 ${mbti}를 위한 오늘의 제주 3곳` : "🍊 내 여행 취향에 맞춘 오늘의 제주 3곳"), "",   // 한 줄 이유는 장소마다 다른 설명(w)을 써요 (취향 이유는 세 곳이 같아질 때가 많아서)
+    ...list.map((p, n) => `${n + 1}. ${p.n}\n${shareWhy(p)}\n📍 ${me.label}에서 ${km(p.d)}km`).join("\n\n").split("\n"), "",
+    `MBTI 제주 맞춤 추천 지도 👉 ${APP_URL}`].map((l) => I18N.t(l)).join("\n");   // 복사되는 글도 고른 언어·사투리로
+}
 function shareView() {
   if (!ready()) return needFirst();
   return bubble("이거 친구한테 보내 봐! 받은 친구도 자기 MBTI로 골라 받을 수 있어") + `
-    <div class="lbl">이렇게 보내져</div><div class="preview">${shareText()}\n${APP_URL}</div>
+    <div class="lbl">이렇게 보내져</div><div class="preview">${esc(shareText())}</div>
     <button type="button" class="btn kakao" id="share" style="margin-top:14px">💬 친구한테 보내기</button>
     <p class="note">휴대폰 공유 창(카톡 포함)이 열려. 안 열리면 글을 복사해 줄게. 그림이 들어간 카톡 카드는 나중에 만들 거야.</p>`;
 }
@@ -316,7 +517,8 @@ function tastePicks() {   // 점수 규칙은 docs/추천규칙.md 와 같아요
     if (p.d <= TIMED[time]) add(time === 2 ? 0 : 1, time === 0 ? "반나절이면 가까운 게 좋아" : "하루면 가기 딱 좋은 거리야");
     if (time === 2 && p.c === "stay") add(1, "이틀 이상이면 묵을 곳도 필요해");
     if (VIEW[view].test(txt)) add(3, TQ[3].o[view][1] + " 풍경이야");
-    if (p.sc) add(p.sc * 0.5, mbti + " 취향이랑 " + p.sc + "개 맞아");
+    if (p.sc) add(p.sc * 0.5, (isMbti() ? mbti + " 취향" : "여행 취향") + "이랑 " + p.sc + "개 맞아");
+    myPts(p).forEach(([pt, t]) => r.push({ pt, text: t }));   // 찜·조회·후기·재방문·다른 여행자 만족도
     p.ts = r.reduce((a, x) => a + x.pt, 0); p.tw = r.sort((a, b) => b.pt - a.pt).slice(0, 2).map((x) => x.text).join(" · ") || "가까운 순으로 골랐어"; return p;
   }).sort((a, b) => (b.ts - b.d * 0.02) - (a.ts - a.d * 0.02)).slice(0, 3);   // 점수가 같으면 가까운 곳, 멀수록 1km당 0.02점 깎아요
 }function tasteView(arg) {
@@ -333,19 +535,27 @@ function tastePicks() {   // 점수 규칙은 docs/추천규칙.md 와 같아요
 const AI_FIND = (id) => ALL[id];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const aiInput = () => ({   // AI에게 보내는 것: MBTI · 고른 답 · 지역 이름 · 장소 목록 (내 위치 좌표는 안 보내요)
-  mbti, area: me.gps ? "현재 위치 (좌표는 보내지 않아요)" : me.label,
+  lang: (I18N.LANGS.find((L) => L.code === I18N.code) || {}).name,   // 답을 쓸 언어·말투 (예: 日本語, 경상도 사투리)
+  mbti: isMbti() ? mbti : null, travel_type: !isMbti() && trip ? trip.label : null, area: me.gps ? "현재 위치 (좌표는 보내지 않아요)" : me.label, rainy: rainOnly,   // rainy: 결과 화면의 '☔ 비 오는 날'을 켰는지
   taste: taste.map((v, i) => ({ q: TQ[i].q, a: TQ[i].o[v][1] })),
-  places: ALL.map((p, i) => ({ id: i, name: p.n, category: CAT[p.c].name, area: p.a, with: p.with || [], tags: p.tags || [], rain: p.rain === undefined ? null : RAIN[p.rain], check: CHK[p.n] || "", km: +dist(me.lat, me.lng, p.lat, p.lng).toFixed(1) }))
+  places: ALL.map((p, i) => ({ id: i, name: p.n, category: CAT[p.c].name, area: p.a, with: p.with || [], tags: p.tags || [], rain: p.rain === undefined ? null : RAIN[p.rain], check: CHK[p.n] || "", km: +dist(me.lat, me.lng, p.lat, p.lng).toFixed(1), mbti_match: score(p), my: (({ fav, rate, again, views } = visits[p.n] || {}) => (fav || rate || again || views ? { fav: !!fav, rate: rate || null, again: again || null, views: views || 0 } : null))(), crowd: STATS[p.n] || null }))   // mbti_match: 사용자 MBTI와 맞는 글자 수 (AI가 근거 없이 MBTI를 말하지 않게)
 });
 function aiShow(j) {
-  $("aiOut").innerHTML = `<div class="panel">${j.picks.map((p, n) => { const x = AI_FIND(+p.id); return `<div style="margin-bottom:8px"><b>${n + 1}. ${esc(x.n)}</b><br>🤖 ${esc(p.reason)}${CHK[x.n] ? "<br>⚠️ 방문 전에 확인해 봐" : ""}</div>`; }).join("")}<div><b>🗺 코스</b><br>${esc(j.course)}</div><div class="note" style="margin-top:8px">AI 답은 참고용이야. 장소는 앱 목록 안에서만 골랐어.</div></div>`;
+  const fi = +j.picks[0].id, f = AI_FIND(fi);   // 다음 행동: 이름을 누르면 장소 화면(인증·도장), 아래 버튼은 1번 길찾기
+  $("aiOut").innerHTML = `<div class="panel">${j.picks.map((p, n) => { const x = AI_FIND(+p.id); return `<div style="margin-bottom:8px"><a href="#place/${+p.id}" style="display:inline-flex;align-items:center;min-height:44px;font-weight:800">${n + 1}. ${esc(x.n)}${CHK[x.n] ? " ⚠️" : ""} ›</a><br><b>${esc(p.title)}</b><br>🤖 ${esc(p.reason)}<br>💡 ${esc(p.tip)}</div>`; }).join("")}<div><b>🗺 코스</b><br>${esc(j.course)}</div>
+    <a class="btn main" href="https://map.kakao.com/link/to/${encodeURIComponent(f.n)},${f.lat},${f.lng}" target="_blank" rel="noopener" style="margin-top:10px">🚗 1번 ${esc(f.n)} 길찾기</a>
+    <a class="btn sec" href="#place/${fi}" style="margin-top:8px">📍 1번 장소 보기 (도착하면 인증하고 도장 받기)</a>
+    <div class="note" style="margin-top:8px">⚠️ 표시는 방문 전에 확인할 게 있는 곳이야. 별점·후기는 장소 화면의 네이버 링크로 봐 줘. 동행·태그는 내 기준이고, AI 답은 참고용이야. 장소는 앱 목록 안에서만 골랐어.</div></div>`;
 }
-const aiBoxHtml = () => `<div class="panel"><div class="lbl">🤖 AI 추천 (선택)</div><div class="meta" style="font-size:14px;margin-bottom:8px">${aiCfg().enabled ? "AI한테 물어볼 수 있어." : "지금은 AI 연결 안 함 · 눌러도 아래 규칙 추천이 나와."} 보내는 건 MBTI랑 고른 답, 장소 목록이야.</div><button type="button" class="btn sec" id="aiAsk">🤖 AI한테 물어보기</button><div id="aiOut" aria-live="polite" style="margin-top:10px"></div></div>`;const aiCfg = () => window.AI_CONFIG || { enabled: false };
-function aiParse(raw) {   // AI 답이 약속한 형식(정확히 3곳, 목록 안의 id, 이유, 코스)인지 확인해요. 아니면 오류로 보고 규칙 추천을 써요
+const aiBoxHtml = () => `<div class="panel"><div class="lbl">🤖 AI 추천 (선택)</div><div class="meta" style="font-size:14px;margin-bottom:8px">${aiCfg().enabled ? "AI한테 물어볼 수 있어." : "지금은 AI 연결 안 함 · 눌러도 아래 규칙 추천이 나와."} 보내는 건 MBTI랑 고른 답, 장소 목록이야.</div><button type="button" class="btn sec" data-rain="1" aria-pressed="${rainOnly}" style="margin-bottom:8px">${rainOnly ? "☔ 비 오는 날 켜짐 (비 와도 되는 곳만)" : "☔ 오늘 비 와? 눌러 줘"}</button><button type="button" class="btn sec" id="aiAsk">🤖 AI한테 물어보기</button><div id="aiOut" aria-live="polite" style="margin-top:10px"></div></div>`;const aiCfg = () => window.AI_CONFIG || { enabled: false };
+const aiTxt = (s) => typeof s === "string" && s.trim() !== "";
+function aiParse(raw) {   // AI 답이 약속한 형식(정확히 3곳, 목록 안의 id, 제목·이유·꿀팁, 코스)인지 확인해요. 아니면 오류로 보고 규칙 추천을 써요
   let j = raw; if (typeof j === "string") j = JSON.parse(j.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  if (j && j.answer) j = j.answer; if (j && typeof j.ask === "string" && j.ask.trim() && !j.picks) return { ask: j.ask.trim().slice(0, 200) };
   if (j && j.answer) j = j.answer;
-  const ok = j && Array.isArray(j.picks) && j.picks.length === 3 && typeof j.course === "string" && j.course.trim()
-    && j.picks.every((p) => AI_FIND(+p.id) && typeof p.reason === "string" && p.reason.trim()) && new Set(j.picks.map((p) => +p.id)).size === 3;
+  const ok = j && Array.isArray(j.picks) && j.picks.length === 3 && aiTxt(j.course)
+    && j.picks.every((p) => AI_FIND(+p.id) && aiTxt(p.title) && aiTxt(p.reason) && aiTxt(p.tip)) && new Set(j.picks.map((p) => +p.id)).size === 3
+    && (!rainOnly || j.picks.every((p) => AI_FIND(+p.id).rain === 2));   // 비 오는 날을 골랐으면 '비 오는 날 가기 좋아'인 곳만
   if (!ok) throw new Error("답의 형식이 달라요");
   return j;
 }
@@ -353,72 +563,630 @@ function aiFallback(msg) { $("aiOut").innerHTML = `<div class="msg">${msg}</div>
 async function askAi(btn) {
   const c = aiCfg();
   if (!c.enabled || !c.endpoint) return aiFallback("지금은 AI에 연결하지 않았어요. 아래 <b>규칙 추천 3곳</b>을 대신 보여 드려요.");
-  btn.disabled = true; $("aiOut").textContent = "AI가 생각하는 중이에요…";
+  btn.disabled = true; $("aiOut").textContent = "추천을 고르는 중…";
   try {
     const sr = await fetch(c.systemPromptPath); if (!sr.ok) throw new Error("고정 지시 파일을 못 읽었어요");
     const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), c.timeoutMs || 15000);
     const r = await fetch(c.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: c.model, system: await sr.text(), input: aiInput() }), signal: ctl.signal });
     clearTimeout(h); if (!r.ok) throw new Error("연결 오류 " + r.status);
-    aiShow(aiParse(await r.text()));
+    const aj = aiParse(await r.text()); if (aj.ask) $("aiOut").innerHTML = `<div class="msg">❓ ${esc(aj.ask)}</div>`; else { aiShow(aj); histSave("ai", tasteCond(), aj.picks.map((p) => plc(AI_FIND(+p.id), p.reason)), null, aj.course); }
   } catch (e) { aiFallback("AI가 답하지 못했어요. 아래 <b>규칙 추천 3곳</b>을 대신 보여 드려요."); }
   btn.disabled = false;
 }
-// ================= 이동 (주소 # 뒤를 보고 화면을 바꿔요. 휴대폰 뒤로 가기도 돼요) =================
-function route() {
-  const [name, arg] = (location.hash.slice(1) || "home").split("/");
-  const tab = { home: "home", result: "result", place: "result", quiz: "quiz", share: "share" }[name] || "home";
-  $("view").innerHTML = name === "result" ? resultView() : name === "place" ? placeView(+arg) : name === "quiz" ? quizView() : name === "taste" ? tasteView(arg) : name === "share" ? shareView() : homeView();
-  $("tabs").innerHTML = [["home", "🍊", "홈"], ["result", "📋", "추천"], ["quiz", "❓", "유형 체크"], ["share", "💬", "보내기"]]
-    .map(([k, i, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""} class="${!ready() && (k === "result" || k === "share") ? "wait" : ""}"><span class="i" aria-hidden="true">${i}</span>${l}</a>`).join("");
-  $("view").scrollTop = 0;
+// ── 방문 인증 ──
+// 로그인 없이 쓰면: 아무 기록도 남기지 않아요 (이 폰에도, 서버에도). 로그인하면: 서버(계정별) + 이 폰(계정별 사본)
+const VKEY = "jejuMbtiVisits";
+let visits = {}; try { visits = JSON.parse(kept(VKEY) || "{}"); } catch (e) { visits = {}; }
+const vSave = () => { if (!canRecord()) return; try { localStorage.setItem(myKey(VKEY), JSON.stringify(visits)); } catch (e) { toast("저장 공간이 부족해. 사진을 지우고 다시 해 봐"); } };
+const vOf = (n) => visits[n] || (visits[n] = {});
+const REACH = (p) => /대략|일대|중심 좌표/.test(CHK[p.n] || "") ? 2 : 0.3;   // 위치 인증 반경(km): 위치가 대략인 곳은 넓게
+const QR_TEXT = (p) => "jeju-mbti:visit:" + p.n;                            // 현장 QR에 들어 있어야 하는 글
+// ── Supabase 직접 접속: 화면 코드에는 '공개용 키'만 있어요 (관리자용 비밀 키는 어디에도 없어요) ──
+// 남의 데이터를 읽거나 고치는 건 Supabase 쪽 접근 규칙(RLS)이 막아요. 가입자 비밀번호는 Supabase 가 되돌릴 수 없는 해시로 저장해요.
+const SB_URL = () => String(window.SUPABASE_URL || "").replace(/\/$/, ""), SB_KEY = () => String(window.SUPABASE_KEY || "");
+const SBON = () => !!(SB_URL() && SB_KEY());
+const VAPI = () => SBON() ? SB_URL() : "";   // 연결 여부 (빈 글자 = 연결 안 함)
+const sbEmail = (id) => id + "@users.jeju-mbti.example";   // 진짜 이메일은 받지 않아요. 아이디로 안쪽에서 만드는 주소예요
+let vSrv = "";   // 서버 상태 글자 (화면에 보여 줘요)
+function sbSession(j) {   // 로그인·가입 성공 → 열쇠(토큰)를 이 폰에 저장
+  auth = { id: String((j.user && j.user.email) || "").split("@")[0], uid: j.user && j.user.id, token: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+  try { localStorage.setItem(AKEY, JSON.stringify(auth)); } catch (e) {}
 }
+let sbRefreshing = null;
+function sbRefresh() {   // 열쇠가 곧 끝나면 새 열쇠로 바꿔요 (동시에 여러 번 안 해요)
+  if (!auth || !auth.refresh) return Promise.resolve(false);
+  if (!sbRefreshing) sbRefreshing = fetch(SB_URL() + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB_KEY(), "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: auth.refresh }) })
+    .then(async (r) => { const j = await r.json().catch(() => ({})); if (r.ok && j.access_token) { sbSession(j); return true; } return false; }).catch(() => false).finally(() => { sbRefreshing = null; });
+  return sbRefreshing;
+}
+async function sbFetch(path, o = {}) {   // 모든 기록 요청이 지나는 곳: 공개용 키 + 내 로그인 열쇠
+  if (auth && auth.exp - Date.now() < 60000) await sbRefresh();
+  const go = () => fetch(SB_URL() + path, { ...o, headers: { apikey: SB_KEY(), "Content-Type": "application/json", ...(auth ? { Authorization: "Bearer " + auth.token } : {}), ...(o.headers || {}) } });
+  let r = await go();
+  if (r.status === 401 && auth && await sbRefresh()) r = await go();
+  return r;
+}
+const SBV = {};   // 서버에 있는 내 장소별 기록 사본 (고칠 때 합쳐서 다시 저장해요)
+async function vPost(kind, p, extra) {   // 로그인했을 때만 저장해요. 좌표·사진·후기 글은 안 보내요
+  if (!canRecord()) return true;
+  extra = extra || {}; const now = Date.now(), n = p.n, d = Object.assign({}, SBV[n] || {});
+  const fail = (m) => { vSrv = m; return false; };
+  switch (kind) {
+    case "gps": { const km = +extra.dKm; if (!(km >= 0 && km <= 2)) return fail("⚠️ 너무 멀어서 위치 인증이 안 돼"); d.gps = now; d.gpsKm = Math.round(km * 100) / 100; break; }
+    case "qr": if (extra.qr !== QR_TEXT(p)) return fail("⚠️ 이 장소 QR이 아니야"); d.qr = now; break;
+    case "photo": d.photo = now; break;
+    case "done": d.done = now; d.how = ["gps", "qr", "photo"].filter((k) => d[k]); if (/^([EI][SN][TF][JP]|여행 취향)$/.test(extra.mbti || "") && d.how.length) d.mbti = extra.mbti; break;
+    case "undo": delete d.done; delete d.how; delete d.mbti; break;
+    case "view": d.views = (d.views || 0) + 1; break;
+    case "fav": d.fav = now; break;
+    case "unfav": delete d.fav; break;
+    case "review": { const rt = +extra.rate || 0, ag = extra.again || ""; if (rt < 0 || rt > 5 || !["", "yes", "no"].includes(ag)) return fail("⚠️ 후기 값이 이상해"); if (rt) d.rate = rt; else delete d.rate; if (ag) d.again = ag; else delete d.again; break; }
+    default: return fail("⚠️ 알 수 없는 기록이야");
+  }
+  try {
+    const r = await sbFetch("/rest/v1/visit_records?on_conflict=user_id,place", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ user_id: auth.uid, place: n, data: d, updated_at: new Date().toISOString() }) });
+    if (r.status === 401) return fail("⚠️ 로그인이 풀렸어. 다시 로그인해 줘");
+    if (!r.ok) return fail("⚠️ 서버가 이 기록을 받아 주지 않았어");
+    SBV[n] = d; vSrv = "☁️ 내 계정에 저장했어"; return true;
+  } catch (e) { return fail("⚠️ 서버에 못 보냈어 (이 폰에는 저장돼)"); }
+}
+async function vPull() {   // 서버에 있는 내 계정 기록을 가져와 이 폰 기록과 합쳐요
+  if (!canRecord()) return;
+  try {
+    const r = await sbFetch("/rest/v1/visit_records?select=place,data");
+    if (r.status === 401) { vSrv = "⚠️ 로그인이 풀렸어. 다시 로그인해 줘"; return; }
+    if (!r.ok) return;
+    const srv = {}; (await r.json()).forEach((x) => { srv[x.place] = x.data || {}; SBV[x.place] = x.data || {}; });
+    Object.entries(srv).forEach(([n, s]) => { const v = vOf(n);
+      ["gps", "qr", "done"].forEach((k) => { if (s[k] && !v[k]) v[k] = s[k]; }); if (s.photo && !v.photoAt) v.photoAt = s.photo;
+      if (s.how && !v.how) v.how = s.how.map((x) => ({ gps: "위치", qr: "QR", photo: "사진" }[x] || x)); if (v.done && v.how && v.how.length && !v.stamp && s.mbti) v.stamp = { m: s.mbti };
+      if (s.views > (v.views || 0)) v.views = s.views; if (s.fav && !v.fav) { v.fav = true; v.favAt = s.fav; }
+      if (s.rate && !v.rate) v.rate = s.rate; if (s.again && !v.again) v.again = s.again; });
+    vSave(); vSrv = "☁️ 내 계정 기록을 불러왔어"; if (/^#(place|fav|visited|stamp|result)/.test(location.hash)) route();
+  } catch (e) {}
+}
+// ── 내 추천 기록: 로그인한 사람이 추천·도우미를 쓸 때마다 서버에 한 건씩 저장해요 (로그인 없이 쓰면 저장 안 해요) ──
+// 저장: 날짜·시간(서버가 붙임) · 조건(이동수단·시간·동행·유형·지역 이름·기타) · 질문/답 · 추천된 장소와 이유. 좌표·비밀번호는 안 보내요
+const HIST_KIND = { chat_course: "💬 도우미 코스", chat_answer: "💬 도우미 답변", basic: "🍊 MBTI 추천", taste: "🎯 취향 추천", ai: "🤖 AI 추천", day_course: "🗓 하루 코스" };
+const condBase = () => ({ type: isMbti() ? mbti : trip ? "여행 취향: " + trip.label : null, area: me ? me.label : null, etc: rainOnly ? "비 오는 날" : null });
+const tasteCond = () => tasteFull() ? { with: TQ[0].o[taste[0]][1], time: TQ[2].o[taste[2]][1], etc: [TQ[1].o[taste[1]][1], TQ[3].o[taste[3]][1], rainOnly ? "비 오는 날" : ""].filter(Boolean).join(" · ") } : {};
+const plc = (p, reason) => ({ name: p.n, category: CAT[p.c] ? CAT[p.c].name.replace(/^\S+\s/, "") : "", reason: String(reason || "").slice(0, 120) });
+let lastCourseKey = "";
+const cut = (s, n) => { if (s == null) return null; const t = String(s).trim(); return t ? t.slice(0, n) : null; };
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+async function histSave(kind, cond, places, question, answer) {
+  if (!canRecord()) return;
+  const c = { ...condBase(), ...cond }, id = rid(), at = Date.now();
+  const item = { id, at, kind, conditions: { transport: cut(c.transport, 40), time: cut(c.time, 40), with: cut(c.with, 40), type: cut(c.type, 80), area: cut(c.area, 40), etc: cut(c.etc, 80) }, question: cut(question, 200), answer: cut(answer, 800),
+    places: (places || []).filter((p) => p && cut(p.name, 60)).slice(0, 25).map((p, i) => ({ order: i + 1, name: cut(p.name, 60), category: cut(p.category, 20), reason: cut(p.reason, 120) })) };
+  histItems = null;
+  try {
+    const r = await sbFetch("/rest/v1/recommendation_history", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id, user_id: auth.uid, at, item }) });
+    if (r.ok) { const old = await (await sbFetch("/rest/v1/recommendation_history?select=id&order=at.desc&offset=200")).json();   // 한 사람에 최대 200개
+      if (Array.isArray(old) && old.length) await sbFetch("/rest/v1/recommendation_history?id=in.(" + old.map((x) => x.id).join(",") + ")", { method: "DELETE" }); }
+  } catch (e) {}
+}
+const loginNote = (what) => `<div class="panel" style="margin-top:12px"><div class="lbl">🔐 ${what}</div>
+  <div class="meta" style="font-size:14px">지금은 로그인 없이 쓰는 중이라 기록을 남기지 않아. 로그인하면 내 계정에 저장돼.</div>
+  <a class="btn main" href="#auth/login" style="margin-top:10px">로그인하고 쓰기</a></div>`;
+let watchId = null, watchFor = "", camStream = null, camTimer = null;
+const stopWatch = () => { if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId); watchId = null; watchFor = ""; };
+function stopCam() { clearInterval(camTimer); camTimer = null; if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; } const v = $("qrVid"); if (v) { v.style.display = "none"; v.srcObject = null; } }
+function visitHtml(p, i) {
+  if (!canRecord()) return loginNote("방문 인증·찜·후기는 로그인하고 쓰면 남길 수 있어");
+  const v = visits[p.n] || {}, R = REACH(p) * 1000, on = watchId !== null && watchFor === p.n;
+  const mk = (ok, t) => (ok ? "✔ " : "○ ") + t, B = (a, t) => `<button type="button" class="btn sec" style="margin-top:8px" data-vis="${a}" data-p="${i}">${t}</button>`;
+  return `<div class="lbl">✅ 방문 인증</div>
+    <div class="meta" style="font-size:14px">${v.done ? "🎉 방문 완료 · " + new Date(v.done).toLocaleDateString("ko-KR") + (v.how && v.how.length ? " · 인증: " + v.how.join("·") : " · 인증 없이 직접 체크") : "다녀온 뒤에 인증하고 완료를 눌러 줘"}</div>
+    <div class="meta" style="font-size:14px">${mk(v.gps, "위치")} · ${mk(v.qr, "QR")} · ${mk(v.photo, "사진")}</div>
+    ${v.stamp ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px">${mkHtml(v.stamp.m, 64)}<a href="#stamp" style="display:inline-flex;align-items:center;min-height:44px">🗿 도장판에서 보기 ›</a></div>` : ""}
+    ${B("arrive", on ? "🔔 도착 알림 켜짐 (끄기)" : "🔔 도착하면 알려 줘")}
+    ${on ? `<div class="meta" style="font-size:13px">이 화면을 켜 둬야 알려 줄 수 있어. 위치는 이 폰 안에서만 써.</div>` : ""}
+    ${B("gps", "📍 여기 도착했어 (위치로 인증)")}<div class="meta" style="font-size:13px">장소에서 ${R >= 1000 ? R / 1000 + "km" : R + "m"} 안이면 돼${R >= 1000 ? " (지도 위치가 대략이라 넓게 잡았어)" : ""}</div>
+    ${B("qr", "📷 현장 QR 스캔")}<video id="qrVid" playsinline muted style="width:100%;border-radius:12px;margin-top:8px;display:none"></video>
+    <div class="row" style="margin-top:8px"><input id="qrIn" placeholder="QR 글자 직접 넣기" aria-label="QR 글자" autocomplete="off">${B("qrsend", "확인").replace('style="margin-top:8px"', 'style="width:auto;flex:0 0 auto"')}</div>
+    ${B("photo", "📸 방문 사진 찍기")}<input type="file" id="photoIn" accept="image/*" capture="environment" hidden data-p="${i}">
+    ${v.photo ? `<div style="margin-top:8px"><img src="${v.photo}" alt="내 방문 사진" style="max-width:100%;border-radius:12px"><div class="meta" style="font-size:13px">사진은 이 폰에만 저장돼. 서버로 안 보내.</div>${B("photoDel", "🗑 사진 지우기")}</div>` : ""}
+    <button type="button" class="btn main" style="margin-top:12px" data-vis="done" data-p="${i}">${v.done ? "↩ 방문 완료 취소" : "✅ 방문 완료"}</button>
+    <p class="note" style="margin-top:8px">${VAPI() ? (vSrv || "☁️ 내 계정에 연결돼 있어") + " · 서버엔 아이디·장소·인증 방법만 보내고, 좌표랑 사진은 안 보내." : "인증은 내 폰에서만 확인하는 가벼운 기록이야. 재미로 모아 봐!"}</p>
+    ${v.done ? reviewHtml(p, i) : `<p class="note">📝 방문 완료를 누르면 만족도·재방문 후기를 남길 수 있어.</p>`}`;
+}
+function refreshVisit(i) { const el = $("visit"); if (el && ALL[i]) el.innerHTML = visitHtml(ALL[i], i); }
+
+// ── 내 행동 기록: 조회 · 찜 · 방문 완료 · 방문 후기(만족도) · 재방문 의사 → 추천 점수에 반영 ──
+// 이 폰(visits)에 저장해요. Supabase 에 연결돼 있고 로그인했으면 아이디·장소·조회/찜/만족도/재방문만 보내고, 후기 글은 이 폰에만 둬요.
+// 서버가 모든 사용자 기록을 장소별로 합친 값(STATS)도 받아서, 다른 여행자 만족도가 높은 곳에 점수를 조금 더 줘요.
+const FACES = ["😞", "🙁", "😐", "🙂", "😍"];
+let STATS = {};
+async function statsPull() {   // 다른 사람들의 만족도: 표를 열지 않고 숫자만 돌려주는 함수(place_stats)로 가져와요
+  if (!SBON()) return;
+  try { const r = await sbFetch("/rest/v1/rpc/place_stats", { method: "POST", body: "{}" }); if (!r.ok) return; const o = {};
+    (await r.json()).forEach((x) => { o[x.place] = { views: x.views, favs: x.favs, visits: x.visits, reviews: x.reviews, avg: +x.avg, again_yes: x.again_yes, again_no: x.again_no }; }); STATS = o; } catch (e) {}
+}
+const favBtn = (p, i) => { const on = !!(visits[p.n] || {}).fav; return `<button type="button" class="fav" data-fav="${i}" aria-pressed="${on}" aria-label="${on ? "찜 풀기" : "찜하기"}" title="${on ? "찜 풀기" : "찜하기"}">${on ? "★" : "☆"}</button>`; };
+function myPts(p) {   // [점수, 이유] 목록. 취향 일치 1개 = 1점과 같은 크기예요
+  const v = visits[p.n] || {}, out = [];
+  if (v.fav) out.push([1, "⭐ 찜한 곳이야"]);
+  if ((v.views || 0) >= 2) out.push([0.5, "여러 번 들여다봤던 곳이야"]);
+  if (v.rate >= 4) out.push([1, "다녀와서 만족했던 곳이야"]);
+  if (v.again === "yes") out.push([1, "또 가고 싶다고 한 곳이야"]);
+  if ((v.rate && v.rate <= 2) || v.again === "no") out.push([-2, "지난번엔 별로였다고 했지"]);
+  if (!v.fav && !(v.rate >= 4) && v.again !== "yes") {   // 좋아한 곳과 태그가 겹치면 비슷한 곳으로 봐요 (최대 1점)
+    const liked = new Set(); ALL.forEach((q) => { const w = visits[q.n] || {}; if (q !== p && (w.fav || w.rate >= 4 || w.again === "yes")) (q.tags || []).forEach((t) => liked.add(t)); });
+    const hit = (p.tags || []).filter((t) => liked.has(t)); if (hit.length) out.push([Math.min(1, hit.length * 0.5), "좋아한 곳이랑 비슷해 (#" + hit[0] + ")"]);
+  }
+  const s = STATS[p.n]; if (s && s.reviews >= 2 && s.avg >= 4) out.push([0.5, `다른 여행자 만족도 ${s.avg}/5 (${s.reviews}명)`]);
+  return out;
+}
+const myPt = (p) => myPts(p).reduce((a, x) => a + x[0], 0);
+function reviewHtml(p, i) {
+  const v = visits[p.n] || {};
+  return `<div class="lbl" style="margin-top:16px">📝 방문 후기</div>
+    <div class="meta" style="font-size:14px">만족도는 어땠어?</div>
+    <div class="rate" role="group" aria-label="만족도">${FACES.map((f, k) => `<button type="button" data-rate="${k + 1}" data-p="${i}" aria-pressed="${v.rate === k + 1}" aria-label="만족도 ${k + 1}점">${f}<small>${k + 1}</small></button>`).join("")}</div>
+    <div class="meta" style="font-size:14px;margin-top:10px">다시 갈래?</div>
+    <div class="rate" role="group" aria-label="재방문 의사"><button type="button" data-again="yes" data-p="${i}" aria-pressed="${v.again === "yes"}">🔁 또 갈래</button><button type="button" data-again="no" data-p="${i}" aria-pressed="${v.again === "no"}">한 번이면 충분</button></div>
+    <textarea id="noteIn" maxlength="100" rows="2" placeholder="한 줄 후기 (이 폰에만 저장돼)" aria-label="한 줄 후기" style="width:100%;margin-top:10px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px">${esc(v.note || "")}</textarea>
+    <button type="button" class="btn sec" style="margin-top:6px" data-note="${i}">후기 저장</button>
+    <p class="note">${v.rate || v.again ? "고마워! 다음 추천에 반영할게." : "남겨 주면 다음 추천이 더 잘 맞아져."}</p>`;
+}
+function cardHtml(p, n) {   // 추천 목록·찜 목록 카드. 이름 옆 ☆을 누르면 찜, 카드를 누르면 장소 화면
+  return `<div class="card" data-go="${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
+    <div style="flex:1;min-width:0"><div class="nm"><a class="nml" href="#place/${p.i}">${p.n}</a>${favBtn(p, p.i)}${CHK[p.n] ? " ⚠️" : ""}${visits[p.n] && visits[p.n].done ? " ✅" : ""}</div><div class="meta">${CAT[p.c].name} · ${p.a}${p.d !== undefined ? " · 📍 " + km(p.d) + "km" : ""}${isMbti() || trip ? ` · 취향 일치 ${p.sc}/${maxSc()}` : ""}${tasteOn && p.ts !== undefined ? " · 🎯 " + p.ts.toFixed(1) + "점" : ""}${p.rain === 2 ? " · ☔ 비 와도 OK" : ""}</div><div class="why">${tasteOn && p.tw ? "🎯 " + p.tw : (myPts(p).find((x) => x[0] > 0) || [0, ""])[1] ? "💛 " + myPts(p).find((x) => x[0] > 0)[1] + " · " + p.w : p.w}</div></div><span class="go" aria-hidden="true">›</span></div>`;
+}
+// ── 내 장소: ⭐ 찜한 곳(#fav) · ✅ 다녀온 곳(#visited) 을 각각 따로 보여 줘요 ──
+const favCount = () => Object.values(visits).filter((v) => v.fav).length;
+const doneCount = () => Object.values(visits).filter((v) => v.done).length;
+const mineSwitch = (on) => `<div class="mine-sw" role="tablist" aria-label="내 장소">
+  <a href="#fav" role="tab" aria-selected="${on === "fav"}">⭐ 찜한 곳 <b>${favCount()}</b></a><a href="#visited" role="tab" aria-selected="${on === "visited"}">✅ 다녀온 곳 <b>${doneCount()}</b></a></div>`;
+const mineList = (pick, sortKey) => ALL.map((p, i) => ({ ...p, i, sc: score(p), d: me ? dist(me.lat, me.lng, p.lat, p.lng) : undefined }))
+  .filter((p) => pick(visits[p.n] || {})).sort((a, b) => (visits[b.n][sortKey] || 0) - (visits[a.n][sortKey] || 0));
+function favView() {
+  if (!canRecord()) return `<a class="back" href="#home">‹ 돌아가기</a>` + loginNote("찜한 곳은 로그인하고 쓰면 모아 볼 수 있어");
+  const list = mineList((v) => v.fav, "favAt");
+  return `<a class="back" href="${me ? "#result" : "#home"}">‹ 돌아가기</a>` + mineSwitch("fav")
+    + bubble(list.length ? `가고 싶다고 찜한 곳 ${list.length}곳이야! 비슷한 곳도 추천에 더 넣어 줄게` : "아직 찜한 곳이 없어. 추천 목록에서 장소 이름 옆 ☆을 눌러 봐!")
+    + list.map(cardHtml).join("") + `<p class="note">★을 다시 누르면 찜이 풀려. 찜은 이 폰에 저장돼.</p>`;
+}
+function visitedView() {   // 방문 완료한 곳: 날짜 · 인증 방법 · 내 만족도 · 재방문 · 한 줄 후기
+  if (!canRecord()) return `<a class="back" href="#home">‹ 돌아가기</a>` + loginNote("다녀온 곳은 로그인하고 쓰면 모아 볼 수 있어");
+  const list = mineList((v) => v.done, "done");
+  const fmt = (t) => new Date(t).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+  return `<a class="back" href="${me ? "#result" : "#home"}">‹ 돌아가기</a>` + mineSwitch("visited")
+    + bubble(list.length ? `지금까지 ${list.length}곳 다녀왔어! 후기를 남기면 다음 추천이 더 잘 맞아져` : "아직 방문 완료한 곳이 없어. 장소 화면에서 인증하고 ✅ 방문 완료를 눌러 봐!")
+    + list.map((p, n) => { const v = visits[p.n];
+      return `<div class="card" data-go="${p.i}"><div class="num" style="background:${CAT[p.c].color}">${n + 1}</div>
+      <div style="flex:1;min-width:0"><div class="nm"><a class="nml" href="#place/${p.i}">${p.n}</a>${favBtn(p, p.i)}</div>
+        <div class="meta">${CAT[p.c].name} · ${p.a} · 🗓 ${fmt(v.done)} · ${v.how && v.how.length ? "인증: " + v.how.join("·") : "직접 체크"}</div>
+        <div class="why">${v.rate ? `만족도 ${FACES[v.rate - 1]} ${v.rate}/5` : "만족도 아직 없음"} · ${v.again === "yes" ? "🔁 또 갈래" : v.again === "no" ? "한 번이면 충분" : "재방문 아직 없음"}</div>
+        ${v.note ? `<div class="why" style="color:var(--muted)">“${esc(v.note)}”</div>` : ""}
+        ${!v.rate || !v.again ? `<a class="nml" href="#place/${p.i}" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:800;color:var(--or2)">📝 후기 남기기 ›</a>` : ""}</div>
+      <span class="go" aria-hidden="true">›</span></div>`; }).join("")
+    + `<p class="note">방문 기록은 이 폰에 저장돼. 방문 완료를 취소하면 여기서도 빠져.</p>`;
+}
+document.addEventListener("click", (e) => {
+  const f = e.target.closest("[data-fav]");
+  if (f) { e.preventDefault(); if (!canRecord()) { toast("찜은 로그인하고 쓰면 남길 수 있어 🔐"); return; } const i = +f.dataset.fav, p = ALL[i], v = vOf(p.n); v.fav = !v.fav; if (v.fav) v.favAt = Date.now(); else delete v.favAt; vSave(); vPost(v.fav ? "fav" : "unfav", p, {});
+    document.querySelectorAll(`[data-fav="${i}"]`).forEach((x) => { x.outerHTML = favBtn(p, i); }); document.querySelectorAll('a[data-mine="fav"]').forEach((a) => { a.textContent = `⭐ 찜한 곳 ${favCount()}`; }); document.querySelectorAll('.mine-sw a[href="#fav"] b').forEach((b) => { b.textContent = favCount(); }); toast(v.fav ? "⭐ 찜했어! 비슷한 곳을 더 골라 줄게" : "찜 풀었어"); return; }
+  const r = e.target.closest("[data-rate],[data-again],[data-note]");
+  if (r) { if (!canRecord()) return; const i = +r.dataset.p || +r.dataset.note, p = ALL[i], v = vOf(p.n);
+    if (r.dataset.rate) v.rate = +r.dataset.rate; else if (r.dataset.again) v.again = v.again === r.dataset.again ? "" : r.dataset.again; else { v.note = ($("noteIn").value || "").trim().slice(0, 100); toast("후기 저장했어 (이 폰에만)"); }
+    vSave(); if (!r.dataset.note) vPost("review", p, { rate: v.rate || 0, again: v.again || "" }); refreshVisit(i); return; }
+  const c = e.target.closest(".card[data-go]"); if (c && !e.target.closest("a,button")) location.hash = "place/" + c.dataset.go;
+});
+function visitAct(b) {
+  const i = +b.dataset.p, p = ALL[i], a = b.dataset.vis; if (!p) return;
+  if (a === "arrive") arriveToggle(p, i);
+  else if (a === "gps") gpsCheck(b, p, i);
+  else if (a === "qr") qrScan(p, i);
+  else if (a === "qrsend") qrCheck($("qrIn").value, p, i, true);
+  else if (a === "photo") $("photoIn").click();
+  else if (a === "photoDel") { delete vOf(p.n).photo; delete vOf(p.n).photoAt; vSave(); refreshVisit(i); }
+  else if (a === "done") doneToggle(p, i);
+}
+function gpsCheck(b, p, i) {   // 1. 위치 인증
+  if (!navigator.geolocation) return toast("이 브라우저는 위치를 못 찾아");
+  b.disabled = true; b.textContent = "위치 찾는 중…";
+  navigator.geolocation.getCurrentPosition((g) => {
+    const d = dist(g.coords.latitude, g.coords.longitude, p.lat, p.lng), ok = d <= REACH(p);
+    if (ok) { vOf(p.n).gps = Date.now(); vSave(); vPost("gps", p, { dKm: +d.toFixed(3) }).then(() => refreshVisit(i)); }
+    refreshVisit(i); toast(ok ? "📍 여기 맞아! 위치 인증 됐어" : `아직 ${km(d)}km 떨어져 있어. 장소 가까이에서 눌러 줘`);
+  }, () => { refreshVisit(i); toast("위치를 못 찾았어. 위치 권한을 확인해 줘"); }, { enableHighAccuracy: true, timeout: 12000 });
+}
+function arriveToggle(p, i) {   // 2. 도착 알림
+  if (watchId !== null) { stopWatch(); refreshVisit(i); return toast("도착 알림을 껐어"); }
+  if (!navigator.geolocation) return toast("이 브라우저는 위치를 못 찾아");
+  try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+  watchFor = p.n; const R = Math.max(0.5, REACH(p));
+  watchId = navigator.geolocation.watchPosition((g) => {
+    if (dist(g.coords.latitude, g.coords.longitude, p.lat, p.lng) > R) return;
+    stopWatch(); const msg = `🍊 ${p.n} 근처에 도착했어! 방문 인증 해 봐`; toast(msg);
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); if ("Notification" in window && Notification.permission === "granted") new Notification("🍊 도착했어!", { body: msg }); } catch (e) {}
+    refreshVisit(i);
+  }, () => { stopWatch(); refreshVisit(i); toast("위치를 못 찾았어. 위치 권한을 확인해 줘"); }, { enableHighAccuracy: true, maximumAge: 10000 });
+  refreshVisit(i); toast("도착하면 알려 줄게! 이 화면을 켜 둬");
+}
+function doneToggle(p, i) {   // 3. 방문 완료
+  const v = vOf(p.n);
+  if (v.done) { delete v.done; delete v.how; delete v.stamp; toast("방문 완료를 취소했어 (도장도 지워졌어)"); }
+  else {
+    v.how = [v.gps && "위치", v.qr && "QR", v.photo && "사진"].filter(Boolean); v.done = Date.now();
+    if (v.how.length) { v.stamp = { m: whoTag() }; vSave(); pendingStamp = { idx: stamps().length - 1, m: whoTag(), n: p.n }; location.hash = "stamp"; }   // 인증 완료 때만: 도장판으로 갑자기 바뀌어 돌하르방이 쾅
+    else toast("방문 완료! 도장은 위치·QR·사진 인증이 있어야 찍혀");
+  }
+  vSave(); vPost(v.done ? "done" : "undo", p, v.stamp ? { mbti: v.stamp.m } : {}).then(() => refreshVisit(i)); refreshVisit(i);
+}
+async function qrScan(p, i) {   // 4. QR 인증
+  if (camStream) return stopCam();
+  if (!("BarcodeDetector" in window) || !navigator.mediaDevices) return toast("이 브라우저는 QR을 못 읽어. 아래에 QR 글자를 직접 넣어 줘");
+  try {
+    const det = new BarcodeDetector({ formats: ["qr_code"] });
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    const v = $("qrVid"); v.srcObject = camStream; v.style.display = "block"; await v.play();
+    camTimer = setInterval(async () => { try { const r = await det.detect(v); if (r.length) qrCheck(r[0].rawValue, p, i, false); } catch (e) {} }, 400);
+  } catch (e) { stopCam(); toast("카메라를 못 열었어. 권한을 확인하거나 글자를 직접 넣어 줘"); }
+}
+function qrCheck(raw, p, i, say) {
+  if (String(raw || "").trim() === QR_TEXT(p)) { stopCam(); vOf(p.n).qr = Date.now(); vSave(); vPost("qr", p, { qr: String(raw).trim() }).then(() => refreshVisit(i)); refreshVisit(i); toast("QR 인증 됐어!"); }
+  else if (say) toast("이 장소 QR이 아니야. 다시 확인해 줘");
+}
+function photoPick(inp) {   // 5. 사진 인증 (작게 줄여서 이 폰에만 저장)
+  const f = inp.files && inp.files[0], i = +inp.dataset.p, p = ALL[i]; if (!f || !p) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const s = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const v = vOf(p.n); v.photo = c.toDataURL("image/jpeg", 0.6); v.photoAt = Date.now(); vSave(); vPost("photo", p).then(() => refreshVisit(i)); refreshVisit(i); toast("사진 인증 됐어!");
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast("사진을 못 읽었어"); }; im.src = url;
+}
+// ── 돌하르방 도장 · 도장판 · 할인 카드 ──
+// 도장 = 귤 얼굴 돌하르방 + 찍을 때의 내 MBTI. 인증(위치·QR·사진)이 하나라도 있는 방문 완료만, 한 장소에 1개
+const INK = (m) => ({ NF: "#2e9e6b", NT: "#6d4fc2", SJ: "#2f6fbf", SP: "#b07800" }[/^[EI][SN][TF][JP]$/.test(m) ? TYPE_GROUP(m).k : ""] || "#c2410c");
+const halSvg = (w, st, c) => `<svg width="${w}" height="${Math.round(w * (st ? 140 : 118) / 120)}" viewBox="0 0 120 ${st ? 140 : 118}" aria-hidden="true">
+  <path d="M24 50 Q60 4 96 50 Z" fill="#5f5f5f"/><ellipse cx="60" cy="50" rx="46" ry="9" fill="#474747"/>
+  <path d="M60 16 q2 -8 10 -9" stroke="#3a6b2a" stroke-width="3" fill="none"/><ellipse cx="70" cy="8" rx="8" ry="4" fill="#3a9d4f" transform="rotate(-20 70 8)"/>
+  <ellipse cx="60" cy="84" rx="34" ry="32" fill="#ff9f1c" stroke="#d97706" stroke-width="3"/>
+  <circle cx="44" cy="64" r="1.6" fill="#e08a00"/><circle cx="78" cy="66" r="1.6" fill="#e08a00"/><circle cx="70" cy="60" r="1.6" fill="#e08a00"/>
+  <ellipse cx="46" cy="80" rx="6" ry="9" fill="#2b1a0e"/><ellipse cx="74" cy="80" rx="6" ry="9" fill="#2b1a0e"/><circle cx="48" cy="76" r="2" fill="#fff"/><circle cx="76" cy="76" r="2" fill="#fff"/>
+  <ellipse cx="60" cy="94" rx="9" ry="6" fill="#e07b00"/><path d="M50 106 Q60 112 70 106" stroke="#2b1a0e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="37" cy="98" rx="5" ry="3" fill="#ff6b6b" opacity=".5"/><ellipse cx="83" cy="98" rx="5" ry="3" fill="#ff6b6b" opacity=".5"/>
+  ${st ? `<rect x="52" y="114" width="16" height="12" rx="3" fill="#8b5a2b"/><rect x="36" y="125" width="48" height="13" rx="4" fill="${c}"/>` : ""}</svg>`;
+const mkHtml = (m, s, pl) => `<span class="mk" style="--mc:${INK(m)};width:${s}px;height:${s}px">${halSvg(Math.round(s * 0.46), false)}<b style="font-size:${Math.max(10, Math.round(s * 0.19))}px">${esc(m)}</b>${pl && s >= 90 ? `<small>${esc(pl.slice(0, 10))}</small>` : ""}</span>`;
+const stamps = () => Object.entries(visits).filter(([, v]) => v.done && v.stamp).map(([n, v]) => ({ n, m: v.stamp.m, at: v.done })).sort((a, b) => a.at - b.at);
+const GRADES = [[0, "🌱 새싹 여행자"], [5, "🍊 아기 귤"], [10, "🌳 귤나무"], [15, "🧺 귤밭 주인"], [20, "👑 제주 정복자"]];
+const REWARDS = [[5, "🍊 아기 귤 등급 · 카드 색 바뀜", "돈 안 드는 보상"], [10, "🏪 편의점 소액 쿠폰", "가상 · 준비 중 (아직 실제로 주지 않아)"], [15, "🧺 귤밭 주인 등급 · 금색 카드", "돈 안 드는 보상"], [20, "☕ 카페 음료 쿠폰", "가상 · 준비 중 (아직 실제로 주지 않아)"]];
+const gradeOf = (n) => GRADES.filter(([k]) => n >= k).pop()[1];
+let clkT = null;
+function stampView() {
+  if (!isMbti() && !trip) return bubble("먼저 MBTI나 여행 취향부터 알려 줘! 도장에 새겨져") + `<a class="btn main" href="#home">🍊 알려 주러 가기</a>`;
+  const list = stamps(), n = list.length, next = [5, 10, 15, 20].find((k) => k > n), prev = [0, 5, 10, 15, 20].filter((k) => k <= n).pop(), g = TYPE_GROUP(groupKey());
+  document.documentElement.style.setProperty("--tc", n >= 15 ? "#c9a227" : g.c);
+  if (!canRecord()) return bubble("도장은 방문 기록이라 로그인하고 쓸 때만 모여!") + loginNote("도장판은 로그인하고 쓰면 열려");
+  const no = auth.id.toUpperCase();
+  return bubble(n ? `도장 ${n}개 모았어! 돌하르방이 계속 찍어 줄게` : "장소에서 인증하고 방문 완료를 누르면 돌하르방이 도장을 쾅 찍어 줘!") + `
+  <div class="vcard" aria-label="모바일 할인 카드"><div class="no">🍊 귤친 제주 카드 · ${no}</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:8px">${halSvg(56, false)}<div><div class="gr">${gradeOf(n)}</div><div>${whoTag()} · 도장 ${n}개</div></div></div>
+    <div class="pgbar" aria-hidden="true"><i style="width:${next ? Math.round((n - prev) / (next - prev) * 100) : 100}%"></i></div>
+    <div style="font-size:13px">${next ? `다음 보상까지 ${next - n}개` : "모든 보상을 다 열었어! 🎉"}</div>
+    <div style="font-size:13px;margin-top:6px">🕒 지금 <b id="clk"></b> · 캡처가 아닌 진짜 화면이라는 표시야</div></div>
+  <div class="panel" id="boardP"><div class="lbl">🗿 도장판 (${Math.min(n, 20)} / 20)</div>
+    <div class="board">${Array.from({ length: 20 }, (_, k) => { const t = pendingStamp && pendingStamp.idx === k, s = t ? null : list[k], gift = [4, 9, 14, 19].includes(k) ? `<span class="gift" aria-hidden="true">🎁</span>` : "";
+      return s ? `<div class="slot on" title="${esc(s.n)}">${mkHtml(s.m, 54)}${gift}</div>` : `<div class="slot"${t ? ' id="slotT"' : ""}>${k + 1}${gift}</div>`; }).join("")}</div>
+    <button type="button" class="btn sec" data-fx="replay" style="margin-top:10px">▶ 도장 찍는 장면 보기</button>
+    ${n > 20 ? `<div class="meta" style="margin-top:8px">20개 넘게 모았어! 지금까지 ${n}개</div>` : ""}
+    ${list.length ? `<div class="meta" style="font-size:13px;margin-top:8px">최근 도장: ${list.slice(-3).reverse().map((s) => esc(s.n)).join(" · ")}</div>` : ""}</div>
+  <div class="panel"><div class="lbl">🎁 모으면 받는 보상</div>
+    ${REWARDS.map(([k, t, sub]) => `<div class="rw ${n >= k ? "ok" : ""}"><div class="n">${k}</div><div class="t">${t}<small>${n >= k ? "✔ 열림 · " : ""}${sub}</small></div></div>`).join("")}</div>
+  <p class="note">🍊 솔직히 말할게: 쿠폰은 아직 준비 중인 가상 예시야. 가게나 쿠폰이 정해지면 진짜로 줄게. 도장은 인증(위치·QR·사진)이 있는 방문만, 한 장소에 1개야.</p>`;
+}
+// 돌하르방 도장: 벙거지 + 귤 얼굴 + 돌 몸통(배 위에 두 손)이 도장 몸체, 맨 아래가 잉크 묻은 도장 면
+const halStamp = (w, c) => `<svg width="${w}" height="${Math.round(w * 172 / 120)}" viewBox="0 0 120 172" aria-hidden="true">
+  <rect x="30" y="104" width="60" height="48" rx="14" fill="#8d8d8d" stroke="#6f6f6f" stroke-width="2"/>
+  <circle cx="42" cy="118" r="1.5" fill="#6f6f6f"/><circle cx="80" cy="140" r="1.5" fill="#6f6f6f"/><circle cx="74" cy="112" r="1.2" fill="#6f6f6f"/>
+  <ellipse cx="54" cy="124" rx="17" ry="5.5" fill="#777" stroke="#666"/><ellipse cx="66" cy="137" rx="17" ry="5.5" fill="#777" stroke="#666"/>
+  <ellipse cx="60" cy="84" rx="34" ry="32" fill="#ff9f1c" stroke="#d97706" stroke-width="3"/>
+  <circle cx="44" cy="64" r="1.6" fill="#e08a00"/><circle cx="78" cy="66" r="1.6" fill="#e08a00"/><circle cx="70" cy="60" r="1.6" fill="#e08a00"/>
+  <ellipse cx="46" cy="80" rx="6" ry="9" fill="#2b1a0e"/><ellipse cx="74" cy="80" rx="6" ry="9" fill="#2b1a0e"/><circle cx="48" cy="76" r="2" fill="#fff"/><circle cx="76" cy="76" r="2" fill="#fff"/>
+  <ellipse cx="60" cy="94" rx="9" ry="6" fill="#e07b00"/><path d="M50 106 Q60 112 70 106" stroke="#2b1a0e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="37" cy="98" rx="5" ry="3" fill="#ff6b6b" opacity=".5"/><ellipse cx="83" cy="98" rx="5" ry="3" fill="#ff6b6b" opacity=".5"/>
+  <path d="M24 50 Q60 4 96 50 Z" fill="#5f5f5f"/><ellipse cx="60" cy="50" rx="46" ry="9" fill="#474747"/>
+  <path d="M60 16 q2 -8 10 -9" stroke="#3a6b2a" stroke-width="3" fill="none"/><ellipse cx="70" cy="8" rx="8" ry="4" fill="#3a9d4f" transform="rotate(-20 70 8)"/>
+  <rect x="22" y="150" width="76" height="18" rx="5" fill="${c}"/><rect x="26" y="152" width="40" height="4" rx="2" fill="#fff" opacity=".35"/></svg>`;
+let pendingStamp = null;   // 도장판을 그린 뒤 찍을 도장 {idx, m, n, demo}
+function playStamp() {   // 돌하르방 도장이 위에서 날아와 빈칸 위에서 멈췄다가 쾅 → 도장이 찍히고 다시 들려요
+  const ps = pendingStamp; pendingStamp = null;
+  const slot = $("slotT"), panel = $("boardP"), app = document.querySelector(".app"); if (!ps || !slot || !panel) return;
+  slot.scrollIntoView({ block: "center" });
+  const add = (cls, html) => { const e = document.createElement("div"); e.className = cls + " fxPart"; e.innerHTML = html; app.appendChild(e); return e; };
+  add("fxDim", `<div class="rays"></div>`); const flash = add("fxFlash", "");
+  add("fxBan", `${ps.demo ? "미리 보기" : "인증 완료!"}<small>${esc(ps.n)}</small>`).setAttribute("aria-live", "polite");
+  panel.classList.add("lift");
+  const a = app.getBoundingClientRect(), r = slot.getBoundingClientRect(), W = 96, H = Math.round(W * 172 / 120);
+  const st = add("hstamp", halStamp(W, INK(ps.m)));
+  st.style.left = (r.left - a.left + r.width / 2 - W / 2) + "px"; st.style.top = (r.top - a.top + r.height / 2 - H + 8) + "px";
+  const gift = [4, 9, 14, 19].includes(ps.idx) ? `<span class="gift" aria-hidden="true">🎁</span>` : "", rw = REWARDS.find(([k]) => k === ps.idx + 1);
+  const hit = () => {
+    slot.classList.add("on"); slot.innerHTML = mkHtml(ps.m, 54).replace('class="mk"', 'class="mk new"') + gift;
+    panel.classList.add("shake"); flash.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 280 });
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+  };
+  const end = () => add("fxEnd", `<div class="panel" style="text-align:center"><b style="font-size:22px">${ps.demo ? "이렇게 찍혀!" : ps.idx + 1 + "번째 도장!"}</b>
+    <div class="meta" style="font-size:14px">${ps.demo ? "인증하고 방문 완료를 누르면 진짜로 찍혀 (미리 보기는 저장 안 돼)" : esc(ps.n)}${!ps.demo && rw ? `<br>🎁 ${ps.idx + 1}개 달성! ${rw[1]}${rw[2].startsWith("가상") ? " (가상 · 준비 중)" : ""}` : ""}</div>
+    <button type="button" class="btn main" data-fx="close" style="margin-top:10px">확인</button></div>`).querySelector("button").focus();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { st.style.transform = "translateY(-110px)"; hit(); end(); return; }
+  const an = st.animate([
+    { transform: "translateY(-560px) rotate(-18deg)" },                 // 위에서 등장
+    { transform: "translateY(-70px) rotate(8deg)", offset: .38 },       // 칸 위로 날아와서
+    { transform: "translateY(-100px) rotate(0deg)", offset: .55 },      // 힘 모으고
+    { transform: "translateY(4px) scaleY(.88)", offset: .66 },          // 쾅!
+    { transform: "translateY(4px) scaleY(.88)", offset: .78 },          // 꾹 누르고
+    { transform: "translateY(-115px) rotate(-6deg)" }                    // 들어 올려요
+  ], { duration: 1800, easing: "ease-in-out", fill: "forwards" });
+  setTimeout(hit, 1190);
+  an.onfinish = end;
+}
+function closeFx() { document.querySelectorAll(".fxPart").forEach((e) => e.remove()); route(); }   // 다시 그려서 미리 보기 도장은 사라져요
+// ================= 제주 도우미 (대화창) =================
+// 역할은 챗봇: 묻는 말에 답만 해요 (되묻기·코스 짜기 없음). 답은 저장된 places.json 정보로만, 없으면 '저장된 정보에는 없어요'.
+// 보내는 것: 방금 한 질문 · 이전 대화 최대 6개 · 언어. (MBTI·내 위치는 안 보내요)
+const CHAT_HELLO = "안녕, 제주 도우미 귤친이야. 궁금한 장소를 물어봐!";
+const CHAT_EX = ["애월에 있는 카페 알려 줘", "비 오는 날 가기 좋은 곳은 어디야?", "차로 반나절, 둘이서 갈 코스 짜 줘"];
+let chatMsgs = [{ who: "bot", text: CHAT_HELLO }], chatBusy = false;
+const brText = (s) => esc(s).replace(/\n/g, "<br>");
+// 떠 있는 아이콘(오른쪽 아래)을 누르면 대화창이 열리고, 다시 누르거나 ✕ 를 누르면 닫혀요
+function chatMount() {
+  if (document.getElementById("chatFab")) return;
+  document.querySelector(".app").insertAdjacentHTML("beforeend", `<button type="button" id="chatFab" aria-label="제주 도우미 열기" aria-expanded="false">💬</button>
+    <section id="chatPanel" role="dialog" aria-label="제주 도우미" hidden><div class="chathead"><div><b>💬 제주 도우미</b><small>장소에 대해 물어봐 · 답만 해 줄게</small></div><button type="button" id="chatClose" aria-label="닫기">✕</button></div>
+      <div class="chatlog" id="chatLog" aria-live="polite"></div>
+      <form class="chatbar" id="chatForm" autocomplete="off"><input id="chatIn" type="text" maxlength="200" placeholder="예: 비자림은 어떤 곳이야?" aria-label="질문 입력"><button class="btn main" type="submit" id="chatSend">보내기</button></form></section>`);
+  chatPaint();
+}
+function chatToggle(open) {
+  const p = document.getElementById("chatPanel"), f = document.getElementById("chatFab"); if (!p) return;
+  const on = open === undefined ? p.hidden : open; p.hidden = !on; f.setAttribute("aria-expanded", on); f.textContent = on ? "✕" : "💬";
+  if (on) { chatPaint(); setTimeout(() => { const i = document.getElementById("chatIn"); if (i) i.focus(); }, 50); }
+}
+document.addEventListener("click", (e) => { if (e.target.closest("#chatFab")) chatToggle(); else if (e.target.closest("#chatClose")) chatToggle(false); });
+// ── 코스 카드 (대화창 안에서 글 대신 카드로 보여 줘요) ──
+// 카드 칸: 방문 순서 · 이름 · 분류·지역 · 앞 장소와의 직선 거리(앱이 좌표로 계산) · 추천 이유 한 줄. (오르는 시간·난이도는 저장된 정보가 없어서 넣지 않아요)
+const crsKm = (a, b) => { const r = Math.PI / 180, d = Math.acos(Math.min(1, Math.sin(a.lat * r) * Math.sin(b.lat * r) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.cos((a.lng - b.lng) * r))) * 6371; return Math.round(d * 10) / 10; };
+function crsParse(c) {   // AI가 준 코스가 약속한 모양(조건 한 줄 + 1~5곳, 목록 안의 id, 이유 한 줄)인지 확인해요. 아니면 null → 글로만 보여 줘요.
+  if (!c || !Array.isArray(c.stops) || c.stops.length < 1 || c.stops.length > 5) return null;
+  const cd = c.conditions || {}, ids = new Set(), stops = [];
+  for (const s of c.stops) { const p = AI_FIND(+s.id); if (!p || ids.has(+s.id) || !aiTxt(s.reason)) return null; ids.add(+s.id); stops.push({ id: +s.id, reason: String(s.reason).slice(0, 80) }); }
+  const g = (k) => String(cd[k] || "").slice(0, 30) || "아직 안 정했어";
+  return { cond: { transport: g("transport"), time: g("time"), with: g("with") }, stops, done: false };
+}
+function crsHtml(c, i) {
+  const cards = c.stops.map((s, n) => { const p = AI_FIND(s.id), prev = n ? AI_FIND(c.stops[n - 1].id) : null;
+    return `<div class="crs-card"><div class="crs-n">${n + 1}</div><div class="crs-body"><b>${esc(p.n)}</b><div class="crs-meta">${esc((CAT[p.c] || {}).name || "")} · ${esc(p.a)}${prev ? ` · 앞 장소에서 직선 약 ${crsKm(prev, p)}km` : ""}</div><div class="crs-why">${esc(s.reason)}</div></div></div>`; }).join("");
+  return `<div class="crs" translate="no"><div class="crs-sum">🚗 ${esc(c.cond.transport)} · ⏱ ${esc(c.cond.time)} · 👥 ${esc(c.cond.with)}</div>${cards}
+    <div class="crs-btns"><button type="button" class="go" data-crs="set" data-i="${i}"${c.done ? " disabled" : ""}>${c.done ? "✓ 정했어" : "이 코스로 정하기"}</button><button type="button" data-crs="chg">조건 바꾸기</button></div></div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-crs]"); if (!b) return;
+  if (b.dataset.crs === "chg") { const i = $("chatIn"); i.value = "조건을 바꿔서 다시 짜 줘: "; i.focus(); return; }
+  const m = chatMsgs[+b.dataset.i]; if (!m || !m.course || m.course.done) return;
+  m.course.done = true; keep("jeju-chat-course", JSON.stringify(m.course.stops.map((s) => s.id)));
+  chatMsgs.push({ who: "bot", text: "코스를 정했어: " + m.course.stops.map((s, n) => (n + 1) + "번 " + AI_FIND(s.id).n).join(" → ") + ". 즐거운 여행 돼!" }); chatPaint();
+});
+function chatPaint() {
+  const log = $("chatLog"); if (!log) return;
+  log.innerHTML = chatMsgs.map((m, i) => m.who === "me" ? `<div class="bub me">${brText(m.text)}</div>`
+      : m.who === "wait" ? `<div class="bub bot wait" aria-label="생각하는 중">생각하는 중<span class="dots"><i></i><i></i><i></i></span></div>`
+      : `<div class="bub bot" translate="no"><small>🍊 귤친</small>${brText(m.text)}</div>` + (m.course ? crsHtml(m.course, i) : "")).join("")
+    + (chatMsgs.length === 1 ? `<div class="chatex">${CHAT_EX.map((q) => `<button type="button" class="ex" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : "");
+  log.scrollTop = log.scrollHeight;
+}
+async function chatSend(q) {
+  q = (q || "").trim(); if (!q || chatBusy) return;
+  const c = aiCfg();
+  chatMsgs.push({ who: "me", text: q }); $("chatIn").value = "";
+  if (!c.enabled || !c.endpoint) { chatMsgs.push({ who: "bot", text: "지금은 AI에 연결하지 않았어. 연결하면 저장된 정보로 답해 줄게." }); return chatPaint(); }
+  chatBusy = true; $("chatSend").disabled = true; chatMsgs.push({ who: "wait" }); chatPaint();
+  const history = chatMsgs.filter((m) => m.who === "me" || m.who === "bot").slice(0, -1).slice(-6).map((m) => ({ role: m.who === "me" ? "user" : "assistant", text: m.text }));
+  let answer = "지금은 답을 못 가져왔어. 잠시 뒤에 다시 물어봐 줘."; let gotAns = false;
+  try {
+    const sr = await fetch("prompts/chat-prompt.md"); if (!sr.ok) throw new Error("지시 파일");
+    const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), c.timeoutMs || 15000);
+    const r = await fetch(c.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: c.model, system: await sr.text(), input: { question: q, history, lang: (I18N.LANGS.find((L) => L.code === I18N.code) || {}).name } }), signal: ctl.signal });
+    clearTimeout(h); if (!r.ok) throw new Error("연결 오류 " + r.status);
+    const raw = (await r.text()).trim(); let a = raw;
+    let course = null;
+    try { const j = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, "")); if (j && typeof j.answer === "string") a = j.answer; if (j && j.course) course = crsParse(j.course); } catch {}
+    if (a) { answer = a.slice(0, 800); gotAns = true; }
+    if (course) { const cv = (k) => /^아직 안 정했/.test(course.cond[k]) ? null : course.cond[k]; histSave("chat_course", { transport: cv("transport"), time: cv("time"), with: cv("with") }, course.stops.map((s) => plc(AI_FIND(s.id), s.reason)), q, answer); chatMsgs = chatMsgs.filter((m) => m.who !== "wait"); chatMsgs.push({ who: "bot", text: answer, course }); chatBusy = false; if ($("chatSend")) $("chatSend").disabled = false; return chatPaint(); }
+  } catch (e) {}
+  chatMsgs = chatMsgs.filter((m) => m.who !== "wait"); chatMsgs.push({ who: "bot", text: answer });
+  if (gotAns) histSave("chat_answer", {}, [], q, answer);
+  chatBusy = false; if ($("chatSend")) $("chatSend").disabled = false; chatPaint();
+}
+document.addEventListener("submit", (e) => { if (e.target.id === "chatForm") { e.preventDefault(); chatSend($("chatIn").value); } });
+document.addEventListener("submit", (e) => { if (e.target.id === "authForm") { e.preventDefault(); authSubmit(e.target); } });
+
+// ================= 이동 (주소 # 뒤를 보고 화면을 바꿔요. 휴대폰 뒤로 가기도 돼요) =================
+// ── 내 추천 기록 화면: #history (목록) · #history/<번호> (자세히 · 지우기) ──
+let histItems = null, histErr = "";
+const fmtAt = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${d.getHours() < 12 ? "오전" : "오후"} ${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const condLine = (c) => [c.transport && "🚗 " + c.transport, c.time && "⏱ " + c.time, c.with && "👥 " + c.with, c.type && "🧭 " + c.type, c.area && "📍 " + c.area, c.etc && "· " + c.etc].filter(Boolean).join("  ");
+async function histLoad() {
+  histErr = "";
+  try {
+    const r = await sbFetch("/rest/v1/recommendation_history?select=item&order=at.desc&limit=200");
+    if (r.status === 401) { histItems = []; histErr = "로그인이 풀렸어. 로그아웃하고 다시 로그인해 줘"; return route(); }
+    if (!r.ok) throw 0; histItems = (await r.json()).map((x) => x.item);
+  } catch (e) { histItems = []; histErr = "지금은 기록을 불러오지 못했어"; }
+  if (location.hash.startsWith("#history")) route();
+}
+function historyView(arg) {
+  const back = `<a class="back" href="${arg ? "#history" : "#home"}">‹ ${arg ? "목록으로" : "돌아가기"}</a>`;
+  if (!canRecord()) return back + loginNote("내 추천 기록은 로그인하면 볼 수 있어");
+  if (histItems === null) { histLoad(); return back + `<div class="msg" style="margin-top:12px">불러오는 중…</div>`; }
+  if (arg) {
+    const it = histItems.find((x) => x.id === arg);
+    if (!it) return back + `<div class="msg" style="margin-top:12px">이 기록은 없거나 지워졌어</div>`;
+    const c = it.conditions || {};
+    return back + `<h2 style="margin:12px 0 4px">${HIST_KIND[it.kind] || "추천"}</h2><div class="meta">${fmtAt(it.at)}</div>
+      <div class="panel" style="margin-top:10px"><div class="lbl">내가 말한 조건</div>
+        <div class="hrow"><span>🚗 이동수단</span><b>${esc(c.transport || "—")}</b></div><div class="hrow"><span>⏱ 가능한 시간</span><b>${esc(c.time || "—")}</b></div><div class="hrow"><span>👥 동행</span><b>${esc(c.with || "—")}</b></div>
+        ${c.type ? `<div class="hrow"><span>🧭 유형</span><b>${esc(c.type)}</b></div>` : ""}${c.area ? `<div class="hrow"><span>📍 지역</span><b>${esc(c.area)}</b></div>` : ""}${c.etc ? `<div class="hrow"><span>➕ 그 밖에</span><b>${esc(c.etc)}</b></div>` : ""}</div>
+      ${it.question ? `<div class="panel" style="margin-top:10px"><div class="lbl">내 질문</div><div>${esc(it.question)}</div></div>` : ""}
+      ${it.answer ? `<div class="panel" style="margin-top:10px"><div class="lbl">답</div><div style="white-space:pre-wrap">${esc(it.answer)}</div></div>` : ""}
+      ${(it.places || []).length ? `<div class="lbl" style="margin-top:14px">추천된 곳과 이유</div>` + it.places.map((p) => { const i = ALL.findIndex((x) => x.n === p.name);
+        return `<div class="crs-card"><div class="crs-n">${p.order}</div><div class="crs-body"><b>${i >= 0 ? `<a href="#place/${i}">${esc(p.name)}</a>` : esc(p.name)}</b><div class="crs-meta">${esc(p.category || "")}</div><div>${esc(p.reason || "")}</div></div></div>`; }).join("") : ""}
+      <button type="button" class="btn sec" data-hdel="${esc(it.id)}" style="margin-top:14px">🗑 이 기록 지우기</button>`;
+  }
+  if (!histItems.length) return back + `<h2 style="margin:12px 0 4px">📒 내 추천 기록</h2>` + (histErr ? `<div class="err">${histErr}</div>` : bubble("아직 기록이 없어. 추천을 받거나 도우미한테 물어보면 여기 쌓여!"));
+  return back + `<h2 style="margin:12px 0 4px">📒 내 추천 기록</h2><div class="meta">${histItems.length}개 · 최신순 · 나만 볼 수 있어</div>` + histItems.map((it) =>
+    `<a class="hcard" href="#history/${esc(it.id)}"><div class="hcard-top"><b>${HIST_KIND[it.kind] || "추천"}</b><span>${fmtAt(it.at)}</span></div>
+      ${condLine(it.conditions || {}) ? `<div class="hcard-c">${esc(condLine(it.conditions))}</div>` : ""}
+      <div class="hcard-p">${(it.places || []).length ? esc(it.places.slice(0, 3).map((p) => p.name).join(" → ")) + (it.places.length > 3 ? ` 외 ${it.places.length - 3}곳` : "") : esc((it.question || "").slice(0, 40))}</div></a>`).join("");
+}
+async function histDel(id) {
+  if (!confirm("이 기록을 지울까? 지우면 되돌릴 수 없어.")) return;
+  try { const r = await sbFetch("/rest/v1/recommendation_history?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: { Prefer: "return=representation" } });
+    if (!r.ok || !(await r.json()).length) throw 0; histItems = (histItems || []).filter((x) => x.id !== id); toast("지웠어 🗑"); location.hash = "history"; }
+  catch (e) { toast("지금은 못 지웠어. 잠시 뒤에 다시 해 줘"); }
+}
+// ── 처음 화면: 로그인 없이 쓰기 / 로그인하고 쓰기 ──
+function startView() {
+  const srv = !!VAPI();
+  return `<h1>🍊 MBTI 제주 맞춤 추천 지도</h1><div class="slogan">어떻게 쓸지 먼저 골라 줘</div>` + bubble("둘 중 하나만 고르면 바로 시작이야!") + `
+  <button type="button" class="pick" id="useGuest"><b>🙈 로그인 없이 쓰기</b><span>바로 추천받아. 대신 방문·찜·후기·취향 결과 같은 기록은 하나도 안 남아.</span></button>
+  <a class="pick${srv ? "" : " off"}" href="${srv ? "#auth/login" : "#start"}" ${srv ? "" : 'aria-disabled="true"'}><b>🔐 로그인하고 쓰기</b><span>${srv ? "아이디·비밀번호로 가입하거나 로그인해. 기록이 내 계정에 쌓여서 추천이 더 잘 맞아져." : "지금은 로그인 서버가 연결돼 있지 않아서 쓸 수 없어."}</span></a>
+  <p class="note" style="text-align:center">가입할 때 이름·전화번호·이메일은 받지 않아. 아이디랑 비밀번호만!</p>`;
+}
+// ── 가입 · 로그인 화면 (아이디 + 비밀번호만) ──
+function authView(kind) {
+  const up = kind === "signup";
+  if (!VAPI()) return startView();
+  return `<a class="back" href="#start">‹ 처음으로</a>
+  <div class="mine-sw" role="tablist" aria-label="로그인 또는 가입"><a href="#auth/login" role="tab" aria-selected="${!up}">로그인</a><a href="#auth/signup" role="tab" aria-selected="${up}">처음이야? 가입</a></div>
+  <form class="panel" id="authForm" data-kind="${up ? "signup" : "login"}" autocomplete="on" novalidate>
+    <label class="lbl" for="aId">아이디</label>
+    <input id="aId" name="username" class="ain" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="영어 소문자·숫자·_ 4~20자" required>
+    <label class="lbl" for="aPw" style="margin-top:12px">비밀번호</label>
+    <input id="aPw" name="password" class="ain" type="password" autocomplete="${up ? "new-password" : "current-password"}" maxlength="64" placeholder="8자 이상" required>
+    ${up ? `<label class="lbl" for="aPw2" style="margin-top:12px">비밀번호 한 번 더</label><input id="aPw2" class="ain" type="password" autocomplete="new-password" maxlength="64" required>` : ""}
+    <div class="err" id="aErr" role="alert" style="margin-top:8px"></div>
+    <button type="submit" class="btn main" id="aGo" style="margin-top:12px">${up ? "가입하고 시작하기" : "로그인"}</button>
+  </form>
+  <p class="note">${up ? "이름·전화번호·이메일은 받지 않아. 비밀번호는 서버에 그대로 저장하지 않고, 되돌릴 수 없는 해시로만 저장해." : "5번 틀리면 1분 동안 잠겨."}</p>
+  <button type="button" class="btn sec" id="useGuest" style="margin-top:8px">🙈 그냥 로그인 없이 쓸래</button>`;
+}
+async function authSubmit(form) {
+  const up = form.dataset.kind === "signup", id = $("aId").value.trim().toLowerCase(), pw = $("aPw").value, err = $("aErr");
+  if (!/^[a-z0-9_]{4,20}$/.test(id)) { err.textContent = "아이디는 영어 소문자·숫자·_ 로 4~20자야"; return; }
+  if (pw.length < 8) { err.textContent = "비밀번호는 8자 이상이야"; return; }
+  if (up && pw !== $("aPw2").value) { err.textContent = "비밀번호 두 개가 달라"; return; }
+  $("aGo").disabled = true; err.textContent = "";
+  try {
+    const r = await fetch(SB_URL() + (up ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password"), { method: "POST", headers: { apikey: SB_KEY(), "Content-Type": "application/json" }, body: JSON.stringify({ email: sbEmail(id), password: pw }) });
+    const j = await r.json().catch(() => ({})), code = j.error_code || j.code || "";
+    if (!r.ok || !j.access_token) {
+      err.textContent = r.ok && up ? "지금은 가입이 막혀 있어 (서비스 설정에서 이메일 확인을 꺼야 해)" :
+        ({ user_already_exists: "이미 있는 아이디야. 다른 걸로 해 줘", email_exists: "이미 있는 아이디야. 다른 걸로 해 줘", invalid_credentials: "아이디나 비밀번호가 맞지 않아", weak_password: "비밀번호는 8자 이상이어야 해", over_request_rate_limit: "너무 많이 시도했어. 조금 있다 다시 해 줘", over_email_send_rate_limit: "지금은 가입을 더 받을 수 없어. 조금 있다 다시 해 줘", email_not_confirmed: "아직 확인이 안 된 계정이야 (서비스 설정 확인이 필요해)", signup_disabled: "지금은 가입을 받지 않아" }[code] || (r.status === 429 ? "너무 많이 시도했어. 조금 있다 다시 해 줘" : "지금은 서버에 연결이 안 돼"));
+      $("aGo").disabled = false; return;
+    }
+    sbSession(j); useMode = "login"; histItems = null;
+    try { sessionStorage.setItem("jejuMbtiMode", "login"); } catch (e) {}
+    visits = {}; try { visits = JSON.parse(kept(VKEY) || "{}"); } catch (e) {} try { const a = JSON.parse(kept("jeju-trip") || "null"); trip = Array.isArray(a) && a.length === 20 ? tripCalc(a) : null; } catch (e) {}
+    say = up ? `반가워, ${auth.id}! 가입 끝. 이제 기록이 내 계정에 쌓여` : `다시 왔구나, ${auth.id}! 기록 불러올게`;
+    location.hash = "home"; vPull(); statsPull();
+  } catch (e) { err.textContent = "지금은 서버에 연결이 안 돼"; $("aGo").disabled = false; }
+}
+function useGuest() { useMode = "guest"; try { sessionStorage.setItem("jejuMbtiMode", "guest"); } catch (e) {} visits = {}; trip = null; say = "로그인 없이 쓰는 중이야. 기록은 안 남으니까 편하게 둘러봐!"; location.hash = "home"; }
+async function logout() {
+  if (auth && SBON()) { try { await fetch(SB_URL() + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY(), Authorization: "Bearer " + auth.token } }); } catch (e) {} }
+  auth = null; useMode = null; visits = {}; trip = null; histItems = null; Object.keys(SBV).forEach((k) => delete SBV[k]);
+  try { localStorage.removeItem(AKEY); sessionStorage.removeItem("jejuMbtiMode"); } catch (e) {}
+  location.hash = "start";
+}
+const modeLine = () => useMode === "login" && auth
+  ? `<div class="mode">🔐 <b>${esc(auth.id)}</b>로 로그인 중 · <a href="#history">📒 내 추천 기록</a> <button type="button" id="logout">로그아웃</button></div>`
+  : `<div class="mode">🙈 로그인 없이 쓰는 중 · 기록은 안 남아 <a href="#auth/login">로그인</a></div>`;
+function route() {
+  stopWatch(); stopCam(); clearInterval(clkT); document.querySelectorAll(".fxPart").forEach((e) => e.remove());
+  const [name, arg] = (location.hash.slice(1) || "home").split("/");
+  if (!useMode && !["start", "auth", "lang"].includes(name)) { location.replace("#start"); return; }
+  const tab = { home: "home", result: "result", fav: "result", visited: "result", place: "result", course: "result", quiz: "quiz", share: "share", stamp: "stamp" }[name] || "home";
+  $("view").innerHTML = name === "history" ? historyView(arg) : name === "start" ? startView() : name === "auth" ? authView(arg) : name === "fav" ? favView() : name === "visited" ? visitedView() : name === "stamp" ? stampView() : name === "course" ? courseView() : name === "lang" ? langView() : name === "result" ? resultView() : name === "place" ? placeView(+arg) : name === "quiz" ? quizView() : name === "taste" ? tasteView(arg) : name === "share" ? shareView() : homeView();
+  $("tabs").innerHTML = [["home", "🍊", "홈"], ["result", "📋", "추천"], ["stamp", "🗿", "도장판"], ["quiz", "❓", "유형 체크"], ["share", "💬", "보내기"]]
+    .map(([k, i, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""} class="${!ready() && (k === "result" || k === "share") ? "wait" : ""}"><span class="i" aria-hidden="true">${i}</span>${l}</a>`).join("");
+  const gate = name === "start" || name === "auth"; $("tabs").style.display = gate ? "none" : ""; { const fab = $("chatFab"); if (fab) fab.style.display = gate ? "none" : ""; }
+  $("view").scrollTop = 0;
+  if (name === "stamp" && pendingStamp) requestAnimationFrame(playStamp);
+  if ($("clk")) { const t =() => { const e = $("clk"); if (e) e.textContent = new Date().toLocaleTimeString("ko-KR"); }; t(); clkT = setInterval(t, 1000); }
+}
+chatMount();
 addEventListener("hashchange", () => { if (location.hash === "#quiz" && quiz.length >= QT.length) quiz = []; route(); });
 
 const sayNow = (s) => { say = s; const el = document.querySelector('.view .bubble'); if (el) el.innerHTML = '<small>귤친</small>' + s; };
 function run() {
   const v = ($("mbti").value || "").trim().toUpperCase();
-  if (!/^[EI][SN][TF][JP]$/.test(v)) { $("err").textContent = "MBTI 4글자로 알려 줘 (예: ENFP)"; sayNow("음? MBTI 4글자로 알려 줘! 예: ENFP"); return; }
-  mbti = v;
+  if (/^[EI][SN][TF][JP]$/.test(v)) mbti = v; else if (v || !trip) { $("err").textContent = "MBTI 4글자로 알려 줘 (예: ENFP). 모르면 여행 취향 테스트!"; sayNow("음? MBTI 4글자로 알려 줘! 모르면 위에 여행 취향 테스트 해 봐"); return; } else mbti = "";
   if (!me) { $("err").textContent = "어디쯤인지 알려 줘! 지금 여기야를 누르거나 지역을 골라 줘"; sayNow("어디쯤인지 알려 줘! 그래야 가까운 데로 골라 주지"); return; }
+  if (tasteOn && tasteFull()) histSave("taste", tasteCond(), tastePicks().map((p) => plc(p, p.tw))); else { const seen = new Set(); histSave("basic", {}, picks().filter((p) => !seen.has(p.c) && seen.add(p.c)).slice(0, 3).map((p) => plc(p, p.w))); }
   cat = tasteOn && tasteFull() ? "all" : "food"; location.hash = "result";
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.classList.contains("ex")) { chatSend(b.dataset.q); return; }
   if (b.dataset.mbti) { mbti = b.dataset.mbti; $("mbti").value = mbti; document.querySelectorAll("[data-mbti]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+  else if (b.id === "useGuest") useGuest();
+  else if (b.id === "logout") logout();
+  else if (b.dataset.hdel) histDel(b.dataset.hdel);
   else if (b.id === "go") run();
   else if (b.dataset.cat) { cat = b.dataset.cat; route(); }
-  else if (b.id === "rainBtn") { rainOnly = !rainOnly; route(); }
+  else if (b.dataset.lang) { location.hash = "home"; I18N.set(b.dataset.lang); }   // 저장하고 다시 열어요
+  else if (b.dataset.cs) { crsStart = +b.dataset.cs; route(); }
+  else if (b.dataset.cl) { crsLen = b.dataset.cl; route(); }
+  else if (b.id === "rainBtn" || b.dataset.rain) { rainOnly = !rainOnly; route(); }
   else if (b.dataset.ta) { const [qi, oi] = b.dataset.ta.split(":").map(Number); taste[qi] = oi; location.hash = qi < 3 ? "taste/" + (qi + 2) : "taste/4"; route(); }
   else if (b.id === "tasteGo") {
     if (!tasteFull()) { toast("풍경을 하나 골라 줘!"); return; }
     tasteOn = true;
-    if (ready()) { cat = "all"; location.hash = "result"; } else { say = "취향은 저장했어! 이제 MBTI랑 어디쯤인지만 알려 줘"; location.hash = "home"; }
+    if (ready()) { cat = "all"; histSave("taste", tasteCond(), tastePicks().map((p) => plc(p, p.tw))); location.hash = "result"; } else { say = "취향은 저장했어! 이제 MBTI랑 어디쯤인지만 알려 줘"; location.hash = "home"; }
   }
+  else if (b.dataset.vis) visitAct(b);
+  else if (b.dataset.fx === "replay") {   // 마지막 도장을 다시 찍어 보여 줘요. 도장이 없으면 미리 보기 (저장 안 돼요)
+    const l = stamps().slice(0, 20), last = l[l.length - 1];
+    pendingStamp = last ? { idx: l.length - 1, m: last.m, n: last.n } : { idx: 0, m: whoTag(), n: "돌하르방 도장 연습", demo: true }; route();
+  }
+  else if (b.dataset.fx) closeFx();
   else if (b.id === "aiAsk") askAi(b);
   else if (b.id === "tasteOff") { tasteOn = false; route(); }
   else if (b.dataset.q) { quiz.push(b.dataset.q); route(); }
-  else if (b.id === "useQuiz") { mbti = b.dataset.v; quiz = []; say = `${mbti}로 넣어 뒀어! 이제 어디쯤인지만 알려 줘`; location.hash = "home"; }
+  else if (b.id === "useQuiz") { trip = tripCalc(quiz); mbti = ""; keep("jeju-trip", JSON.stringify(quiz)); quiz = []; say = "여행 취향 넣어 뒀어! 이제 어디쯤인지만 알려 줘"; location.hash = "home"; }
+  else if (b.id === "quizBack") { quiz.pop(); route(); }
+  else if (b.id === "tripOff") { trip = null; keep("jeju-trip", null); route(); }
   else if (b.id === "reQuiz") { quiz = []; route(); }
   else if (b.id === "gps") {
     if (!navigator.geolocation) { $("err").textContent = "이 브라우저는 위치를 못 찾아. 지역을 골라 줘!"; return; }
     b.textContent = "찾는 중…";
-    navigator.geolocation.getCurrentPosition((p) => { me = { lat: p.coords.latitude, lng: p.coords.longitude, label: "현재 위치", gps: true }; mbti = ($("mbti").value || mbti).toUpperCase(); say = "찾았어! 이제 골라 줘! 누르면 돼"; route(); },
-      () => { b.textContent = "📍 지금 여기야"; $("err").textContent = "위치를 못 찾았어. 옆에서 지역을 골라 줘!"; }, { timeout: 10000 });
+    navigator.geolocation.getCurrentPosition((p) => {
+      const lat = p.coords.latitude, lng = p.coords.longitude;
+      if (!(lat > 33.0 && lat < 33.65 && lng > 126.05 && lng < 127.0)) { b.textContent = "📍 지금 여기야"; $("err").textContent = "지금 제주 밖이네! 제주에 오면 다시 눌러 줘. 그 전엔 옆에서 지역을 골라 줘"; return; }   // 마라도·우도까지 들어가는 대략적인 네모
+      const near = AREAS.reduce((a, x) => (dist(lat, lng, x[1], x[2]) < dist(lat, lng, a[1], a[2]) ? x : a))[0].replace(/\s*\(.*\)/, "");   // 가장 가까운 지역 이름을 같이 보여 줘요
+      me = { lat, lng, label: `현재 위치(${near} 근처)`, gps: true }; mbti = ($("mbti").value || mbti).toUpperCase(); say = `찾았어! ${near} 근처구나. 이제 골라 줘! 누르면 돼`; route();
+    }, (err) => { b.textContent = "📍 지금 여기야"; $("err").textContent = err && err.code === 1 ? "위치 권한이 꺼져 있어. 브라우저 설정에서 위치를 허용하거나 옆에서 지역을 골라 줘!" : "위치를 못 찾았어. 옆에서 지역을 골라 줘!"; }, { timeout: 10000, maximumAge: 60000 });
   }
   else if (b.id === "share") shareNow(b);
 });
-document.addEventListener("change", (e) => { if (e.target.id === "area" && e.target.value !== "") { const a = AREAS[+e.target.value]; me = { lat: a[1], lng: a[2], label: a[0] }; $("err").textContent = ""; } });
+document.addEventListener("change", (e) => { if (e.target.id === "photoIn") { photoPick(e.target); return; } if (e.target.id === "area" && e.target.value !== "") { const a = AREAS[+e.target.value]; me = { lat: a[1], lng: a[2], label: a[0] }; $("err").textContent = ""; } });
 document.addEventListener("input", (e) => { if (e.target.id === "mbti") mbti = e.target.value.trim().toUpperCase(); });
 document.addEventListener("keydown", (e) => { if (e.target.id === "mbti" && e.key === "Enter") run(); });
 async function shareNow(b) {
   const text = shareText();
   try {
-    if (navigator.share) { await navigator.share({ title: "귤친이 골라 준 제주", text, url: APP_URL }); return; }
-    await navigator.clipboard.writeText(text + "\n" + APP_URL);
+    if (navigator.share) { await navigator.share({ title: "귤친이 골라 준 제주", text }); return; }   // 주소는 글 마지막 줄에 이미 있어요 (두 번 붙지 않게)
+    await navigator.clipboard.writeText(text);
     b.textContent = "✔ 복사했어! 카톡에 붙여 넣어 줘"; setTimeout(() => { b.textContent = "💬 친구한테 보내기"; }, 2500);
   } catch (err) { if (err && err.name !== "AbortError") toast("공유가 안 됐어. 위 글을 길게 눌러 복사해 줘"); }
 }
-route();
+route(); vPull(); statsPull();
 </script>
 </body>
 </html>
