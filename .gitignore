@@ -22,3 +22,15 @@ visits-data/
 server-data/
 users.json
 records/
+
+# 안드로이드 서명 키·비밀번호, 만든 앱 파일 (절대 올리지 않아요)
+*.jks
+*.keystore
+keystore.properties
+local.properties
+*.apk
+*.aab
+android/.gradle/
+android/build/
+android/app/build/
+apk-download/
